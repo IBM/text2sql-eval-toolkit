@@ -57,6 +57,7 @@ dependencies = [
     "anyio>=4.14.2",          # via httpx, openai, google-genai; TLS host-name spoofing
     "certifi>=2026.10.18",    # via requests, httpx; drops the compromised emSign roots
     "cryptography>=50.0.0",   # via google-auth; encrypts stored provider keys
+    "filelock>=4.3.0",        # via huggingface-hub; lock races and timeout overruns
     "idna>=3.15",             # via requests, httpx
     "pillow>=13.0.0",         # via matplotlib
     "pyasn1>=0.6.5",          # via pyasn1-modules <- google-auth

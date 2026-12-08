@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Third round of Dependabot alerts.** In the dashboard, React Router goes to
+  7.18.7 (ReDoS in `matchPath`, open redirect through a tab character, a CSRF
+  origin-check bypass, and XSS in the meta-refresh fallback) and DOMPurify to
+  3.5.1 (two `SAFE_FOR_TEMPLATES` bypasses). Both ship in the bundle, so
+  `dashboard/dist` is rebuilt. typescript-eslint's `minimatch` override moves
+  to 11.0.10 or later, and eslint's `cross-spawn` to 7.1.2, which fixes
+  Windows command injection that `npm audit` reported before Dependabot did.
+  Both are dev-only. A new floor, `filelock>=4.3.0`, covers the 30 filelock
+  advisories (lock races and timeout overruns) for pip installs, and
+  `uv.lock` moves filelock to 4.3.3.
 - **Resolved all open Dependabot alerts.** Security floors in `pyproject.toml`
   are raised to `pillow>=13.0.0` (heap overflows and DoS across JPEG, TIFF,
   PDF, GIF and other decoders), `urllib3>=2.8.0`, `setuptools>=84.1.0` (also in
