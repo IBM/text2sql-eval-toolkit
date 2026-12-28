@@ -10,15 +10,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - **Third round of Dependabot alerts.** In the dashboard, React Router goes to
-  7.18.7 (ReDoS in `matchPath`, open redirect through a tab character, a CSRF
-  origin-check bypass, and XSS in the meta-refresh fallback) and DOMPurify to
-  3.5.1 (two `SAFE_FOR_TEMPLATES` bypasses). Both ship in the bundle, so
-  `dashboard/dist` is rebuilt. typescript-eslint's `minimatch` override moves
-  to 11.0.10 or later, and eslint's `cross-spawn` to 7.1.2, which fixes
-  Windows command injection that `npm audit` reported before Dependabot did.
-  Both are dev-only. A new floor, `filelock>=4.3.0`, covers the 30 filelock
-  advisories (lock races and timeout overruns) for pip installs, and
-  `uv.lock` moves filelock to 4.3.3.
+  7.18.7 (six advisories: ReDoS in `matchPath`, open redirect through a tab
+  character, a CSRF origin-check bypass, XSS in the meta-refresh fallback,
+  prototype pollution in the turbo-stream decoder, and denial of service
+  through the route manifest in server rendering), DOMPurify to 3.5.1 (two
+  `SAFE_FOR_TEMPLATES` bypasses) and es-toolkit to 1.54.0 (code injection
+  through `template` options, a function the dashboard does not bundle). All
+  three are runtime dependencies, so `dashboard/dist` is rebuilt. The build and
+  test tools move too: Vite 6.4.6 (remote code execution through a dev server
+  exposed to the network), cross-spawn 7.1.2, parse5 8.1.1, semver 6.3.2 and
+  7.8.6, and typescript-eslint's `minimatch` override to 11.0.10 or later. Run
+  `npm ci` in `dashboard/` to pick up the new Vite in an existing checkout.
+- **Python floors for the same round.** `filelock>=4.3.0` (30 advisories, mostly
+  lock races and timeout overruns), `sqlparse>=0.6.1` (code injection through
+  its PHP output, which the toolkit does not use; it is sqlparse's final release,
+  with no more security fixes planned) and, in its extra, `litellm>=1.101.3` (a
+  semantic cache shared across tenants, and privilege escalation to proxy
+  admin). Four older floors in the extras still admitted
+  vulnerable versions and now start at patched ones: `aiomysql>=0.3.0`,
+  `mistune>=3.3.4`, `pytest>=9.0.3` and `mkdocs-material>=9.7.7`. Pillow's
+  `ImageMath` crash (CVE-2026-137940) has no patched release yet; nothing in
+  the toolkit or its dependencies uses `ImageMath`.
 - **Resolved all open Dependabot alerts.** Security floors in `pyproject.toml`
   are raised to `pillow>=13.0.0` (heap overflows and DoS across JPEG, TIFF,
   PDF, GIF and other decoders), `urllib3>=2.8.0`, `setuptools>=84.1.0` (also in
