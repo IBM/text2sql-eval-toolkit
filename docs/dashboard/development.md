@@ -37,7 +37,8 @@ The watcher needs `npm install` to have been run in `dashboard/` once.
 
 ## Where the build lives
 
-There is one build, `dashboard/dist/`, and it is committed. Two things read it:
+The build the server uses is `dashboard/dist/`, and it is committed. (The public
+site has its own, `dist-static/`, which is not.) Two things read it:
 
 - `text2sql-eval-dashboard` in a source checkout serves it directly.
 - Building a wheel copies it into the package as `ui/static/` (`setup.py`), which
@@ -69,7 +70,9 @@ real errors before.
   component tests that mount real views against stubbed APIs.
 - **Playwright** (`npm run e2e`) — end-to-end tests that copy a link and reopen it
   in a fresh browser context. They run against a synthetic data root built by
-  `scripts/ci/make_e2e_fixture.py`, so they need no results snapshot.
+  `scripts/ci/make_e2e_fixture.py`, so they need no results snapshot. With
+  `E2E_STATIC=1`, after `npm run build:static`, the same tests run against the
+  [public site](static-site.md) build.
 
 The end-to-end suite is the only thing that tests what shareable links actually
 claim, and it has caught defects nothing else did — a back button that did

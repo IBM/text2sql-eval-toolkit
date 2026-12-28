@@ -5,7 +5,7 @@
 > like — so they resolve when you are reading this *inside* the dashboard, and
 > they do not resolve when you are reading the file on GitHub. The screenshots
 > and the numbers work either way. A public deployment is at
-> <https://text2sql-eval-toolkit.oaklayer.dev/docs/dashboard-tour>.
+> <https://ibm.github.io/text2sql-eval-toolkit/docs/dashboard-tour>.
 
 Every screen below is part of this dashboard, and every link opens the real
 thing with real results loaded. Nothing here is a mock-up — the numbers quoted

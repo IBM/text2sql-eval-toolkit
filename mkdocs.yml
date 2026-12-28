@@ -119,6 +119,7 @@ nav:
       - Utilities: reference/utilities.md
   - Dashboard:
       - Overview: dashboard/README.md
+      - The public site: dashboard/static-site.md
       - Shareable links: dashboard/shareable-links.md
       - Query index: dashboard/query-index.md
       - Capability tiers: dashboard/capability-tiers.md

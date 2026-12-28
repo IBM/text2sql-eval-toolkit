@@ -3,15 +3,20 @@
 A web UI for browsing evaluation results, comparing pipelines, and doing error
 analysis. FastAPI backend, React frontend.
 
-Two ways it gets used, and they are configured differently:
+**See it with the published results at <https://ibm.github.io/text2sql-eval-toolkit/>.**
+
+Three ways it gets used:
 
 - **A local operator tool** — every capability, including running SQL and launching
   evaluations. This is the default when it binds loopback.
-- **A shared read-only site** — browsing published results, with optional Google
-  sign-in for a small allowlist. See [deployment](deployment.md).
+- **The public site** — the published results as plain files on GitHub Pages,
+  with no server. See [the public site](static-site.md).
+- **A shared deployment of your own** — a server, with optional Google sign-in
+  for a small allowlist. See [deployment](deployment.md).
 
 | Guide | Covers |
 |---|---|
+| [The public site](static-site.md) | What the GitHub Pages site has, how it is published, and how to build it |
 | [Shareable links](shareable-links.md) | The URL scheme, short pipeline aliases, and what happens when a link does not resolve |
 | [Query index](query-index.md) | How GB-scale artifacts are served in milliseconds, and how to build the index |
 | [Capability tiers](capability-tiers.md) | `public` / `judge` / `full`, sign-in, and why the judge tier needs no database |

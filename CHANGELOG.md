@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The dashboard as a static site.** <https://ibm.github.io/text2sql-eval-toolkit/> shows the
+  published results with no server behind it: overview, metrics, insights,
+  comparisons, error analysis with its filters, record details, notes and judge
+  configurations, at the same addresses as before. The new
+  `text2sql-eval-toolkit site export` writes it, and
+  `.github/workflows/pages.yml` publishes it from `main` with a pinned results
+  snapshot. The playground, evaluation runs, the on-demand judge and sign-in
+  need a server and are not offered there. A benchmark marked
+  `requires_sign_in` publishes its overall scores only; its details are never
+  written. See `docs/dashboard/static-site.md`. It replaces the hosted
+  deployment, whose address is retired.
+- **`num_records` in the benchmark registry.** The overview shows it for a
+  benchmark whose records are not on the machine, so Beaver no longer reads as
+  having 0 records.
+
 ### Security
 
 - **Third round of Dependabot alerts.** In the dashboard, React Router goes to
@@ -103,6 +120,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A dashboard tab left open across an update no longer goes blank.** Views
+  load from files named after their contents, and an update replaces them. The
+  page now reloads itself, once, when one is missing.
+- **The dashboard's logo is 210 KB instead of 1.5 MB**, at the size it is shown.
 - **`sqlglot_optimized_equivalence` works with sqlglot 29+.** Newer sqlglot
   raises when it can't resolve a column without a schema, so every comparison
   returned 0. Column validation is now turned off for this schema-less check.

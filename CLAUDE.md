@@ -75,6 +75,7 @@ python scripts/run_all_benchmarks.py --test                     # all test bench
 python scripts/analysis/make_summary_report.py                  # regenerate data/results/README.md
 text2sql-eval-dashboard --open-browser                          # FastAPI + built React UI on :8000
 ./scripts/run_dashboard.sh --dev                                # backend reload + Vite on :5173
+python -m tests.regen_static_golden                             # after changing a dashboard API response
 ```
 
 `tests/test_run_experiment_integration.py` calls real LLM and DB endpoints — it needs
@@ -100,3 +101,8 @@ committed production build in `dashboard/dist/`, which **is checked in** — reb
 (`cd dashboard && npm run build`) and commit when changing frontend sources, or rely on the
 server's `vite build --watch` in a dev checkout. React views live in `dashboard/src/views/`,
 API client in `dashboard/src/lib/api.ts`.
+
+The public site (GitHub Pages, `docs/dashboard/static-site.md`) is the same frontend with no
+server: `ui/site_export.py` writes API answers as files and `dashboard/src/lib/staticApi.ts` answers
+requests from them. An endpoint change usually needs the matching change in `staticApi.ts`; golden
+tests on both sides fail until it is made. `STATIC_SITE` in `src/lib/site.ts` hides what needs a server.
