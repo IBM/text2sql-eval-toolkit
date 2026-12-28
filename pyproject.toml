@@ -23,7 +23,7 @@ dependencies = [
     "pandas>=2.2.3",
     "requests>=2.33.0",
     "sqlalchemy>=2.0.41",
-    "sqlparse>=0.6.0",
+    "sqlparse>=0.6.1",
     "psycopg2-binary>=2.9.10",
     "sqlglot>=27.0.0",
     "asyncpg>=0.30.0",
@@ -57,6 +57,7 @@ dependencies = [
     "anyio>=4.14.2",          # via httpx, openai, google-genai; TLS host-name spoofing
     "certifi>=2026.10.18",    # via requests, httpx; drops the compromised emSign roots
     "cryptography>=50.0.0",   # via google-auth; encrypts stored provider keys
+    "filelock>=4.3.0",        # via huggingface-hub; lock races and timeout overruns
     "idna>=3.15",             # via requests, httpx
     "pillow>=13.0.0",         # via matplotlib
     "pyasn1>=0.6.5",          # via pyasn1-modules <- google-auth
@@ -69,12 +70,14 @@ dependencies = [
 # boto3, and narrows the openai pin, which is a lot to impose on everyone who
 # installs the library when the built-in prefixes already reach six providers.
 litellm = [
-  "litellm>=1.100.4",
+  # 1.101.0 fixes the cross-tenant semantic cache, but this line stays open to
+  # privilege escalation to proxy admin (GHSA-7hp6-4w63-5g45) until 1.101.3.
+  "litellm>=1.101.3",
 ]
 # Building the documentation site. Not needed to use the toolkit.
 docs = [
   "mkdocs>=1.6",
-  "mkdocs-material>=9.5",
+  "mkdocs-material>=9.7.7",
   "mkdocstrings[python]>=0.26",
 ]
 db2 = [
@@ -84,7 +87,7 @@ db2 = [
 ]
 mysql = [
   "pymysql>=1.1.1",
-  "aiomysql>=0.2.0",
+  "aiomysql>=0.3.0",
   "greenlet>=3.0.0",
   "cryptography>=50.0.0"
 ]
@@ -101,7 +104,7 @@ notebook = [
   "jupyter>=1.1.1",
   "nbconvert>=7.17.2",
   # nbconvert's own floors on these are wide; both carry XSS and ReDoS fixes.
-  "mistune>=3.3.0",
+  "mistune>=3.3.4",
   "bleach>=6.4.0",
   "jupyter-server>=2.21.0",
   "jupyterlab>=4.6.4",
@@ -129,12 +132,12 @@ dashboard = [
   "itsdangerous>=2.1",
   # MySQL async driver (Beaver benchmark); execution_tools uses mysql+aiomysql://
   "pymysql>=1.1.1",
-  "aiomysql>=0.2.0",
+  "aiomysql>=0.3.0",
   "greenlet>=3.0.0",
   "cryptography>=50.0.0"
 ]
 dev = [
-  "pytest>=8.0.0",
+  "pytest>=9.0.3",
   "pytest-cov>=5.0.0",
   "pytest-asyncio>=0.24.0",
   "ruff>=0.6.0",

@@ -1162,11 +1162,11 @@ wheels = [
 
 [[package]]
 name = "filelock"
-version = "4.2.4"
+version = "4.3.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d8/28/3893324bcadf8f89b1616637468d766af3f625008c0735bf704fdfa86617/filelock-4.2.4.tar.gz", hash = "sha256:c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d", size = 652444, upload-time = "2026-10-19T01:57:51.001Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/40/b8/a74f3f881abc18a1c5a79db682eeaef2913703dc9c1b7abb39b880285f5b/filelock-4.3.3.tar.gz", hash = "sha256:91d2427a74e2a5e78a1c94fc348dc8803b5f3f64dc5d6e6bab10bad29278650f", size = 746439, upload-time = "2026-12-04T18:20:48.789Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/1b/5e74289a1878e666bb4b65fe5805a04cafcac2aa5f519ef1ead67ef91c56/filelock-4.2.4-py3-none-any.whl", hash = "sha256:301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e", size = 162475, upload-time = "2026-10-19T01:57:49.419Z" },
+    { url = "https://files.pythonhosted.org/packages/89/27/26e0ff3ad56081f0b33527ca308ff7ca75bbb6783013f63ba4f1f6cfa894/filelock-4.3.3-py3-none-any.whl", hash = "sha256:a03c1dac54ffe24bd0e8478b37aa19d8f89186a9ccc90e2acac88ad809deb3b3", size = 245561, upload-time = "2026-12-04T18:20:47.249Z" },
 ]
 
 [[package]]
@@ -2434,7 +2434,7 @@ wheels = [
 
 [[package]]
 name = "litellm"
-version = "1.100.4"
+version = "1.101.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -2452,15 +2452,15 @@ dependencies = [
     { name = "tiktoken" },
     { name = "tokenizers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/71/63/28fb5696e52f40f4bafd096a3d0ed2c8679a24311ed89c200a280ee3b68a/litellm-1.100.4.tar.gz", hash = "sha256:c031cbc63848be16403725594f6060fe002dc2e65f0866878285d72923ac27ab", size = 17338625, upload-time = "2026-09-29T23:04:57.065Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/0b/225e16afe62f588b0bcfbde794e4d2ae8c4a1d43334c33b9175587a5c0c4/litellm-1.101.6.tar.gz", hash = "sha256:07de87d90dffe849a2dabf8cf69d473f4b59289101849f526b5f4ec03468750d", size = 17505113, upload-time = "2026-10-08T07:40:26.037Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/67/5e/407031806577da6b1f3c9217774dabcc1353345337282093915411596aa9/litellm-1.100.4-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c86e2e3370674557547022eb9acd8ec842f802bddb2cfa97992332ad56309a53", size = 23902271, upload-time = "2026-09-29T23:04:39.582Z" },
-    { url = "https://files.pythonhosted.org/packages/db/71/a284cce63fa6c37dab677415d146c968d9d802e1eed2778efcdddba49010/litellm-1.100.4-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:737c99748f9a37e74d4927ad9fe311e3f531a5379ea423eb0d1412d3310f1643", size = 23553194, upload-time = "2026-09-29T23:04:43.133Z" },
-    { url = "https://files.pythonhosted.org/packages/0c/55/c16164e6cbae93437f50aaf550c5dcacc7a1ca4f1af80ece2c116fbeb01e/litellm-1.100.4-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:7228d4d12eb332e5e7b7dbfeb41a4182784ad2acf86f6b7eb806565e04912ada", size = 23696180, upload-time = "2026-09-29T23:04:45.734Z" },
-    { url = "https://files.pythonhosted.org/packages/ff/09/d99612074d3e114c449fc928d7374f09d8e87cc74dc36fdbb466fc1b9f5a/litellm-1.100.4-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:ded14b15466163c76c9a7da0cd091663b4bebbff9aa56724a5905386a9d12532", size = 24066201, upload-time = "2026-09-29T23:04:48.071Z" },
-    { url = "https://files.pythonhosted.org/packages/6e/a0/cc57f435963705f6baeaa717a870a616dd83981217daa81c9de2c2456a0d/litellm-1.100.4-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:eb12645456c19dd56f1fa5d7e165a2a76effb1501ace5d0a4df18efc0ac5c39a", size = 23769546, upload-time = "2026-09-29T23:04:50.353Z" },
-    { url = "https://files.pythonhosted.org/packages/d5/dd/b7b458120100e47fa17718fa7aa7f1953cc01b34ce0439cc9f681cc746a0/litellm-1.100.4-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:aa8e8507678451b18c4369b69506d8948154b2ab4af211454dd062380597c1ce", size = 24166511, upload-time = "2026-09-29T23:04:52.583Z" },
-    { url = "https://files.pythonhosted.org/packages/26/35/51d5be49f6add1bea14a0d47cb4f125fc343150095e2e655aa02cba2e885/litellm-1.100.4-cp310-abi3-win_amd64.whl", hash = "sha256:83342175eb948f146f405735b03c1cb1e5c332aeef6a98cfb31f59233d10426a", size = 23981383, upload-time = "2026-09-29T23:04:54.838Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/6d/cffe106bff0ebd44e46925ee4a9973c29220f2177a93d88aff5bd254b007/litellm-1.101.6-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:1e47d70b85553eb77099403cfc0092dcdc1816659c4b58b56944c0af251ee45a", size = 23840725, upload-time = "2026-10-08T07:39:56.283Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/3f/b17d925560032d35261a07542bf6f0ed70bf942f53e2239c93c429c42244/litellm-1.101.6-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:a010be4f79c1ba0af132deb138d8bcb78929d66306aa99831435c6493ceee575", size = 23498169, upload-time = "2026-10-08T07:40:00.202Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/c2/5b9c97ad83ebc5e9e0c805677cb2f050ece0add82afbe82ae11c61035e75/litellm-1.101.6-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:99043b0bfbc34a0aefb0608d69104b994d2e2451959eee80f993cab3f15e4de6", size = 23631398, upload-time = "2026-10-08T07:40:03.956Z" },
+    { url = "https://files.pythonhosted.org/packages/55/30/5fe651566eedf77286ea73c72f1932b047c237d5fde3a2a208151084b5cc/litellm-1.101.6-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:29f7f778dc787489ec2219df9967b7b1095e392c4225a278cdefe682ab63d221", size = 24008194, upload-time = "2026-10-08T07:40:08.241Z" },
+    { url = "https://files.pythonhosted.org/packages/44/ec/a2a6d2b06b62b7053724960996d419f880aad5b0c430cf29ca3d8d2f57ec/litellm-1.101.6-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:d4868b8f35eaefe66251c9629b2b84d5f156568d34093ab0424157b1c629addd", size = 23706731, upload-time = "2026-10-08T07:40:12.445Z" },
+    { url = "https://files.pythonhosted.org/packages/29/9f/294461413c264c14e6b3f6da32a2a15ea64134205cc7f35ac3b474d4ab4d/litellm-1.101.6-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:2647a56929198b56b6af9a589c8a99c4ddf1d3b750f1c667eeda3f4c6554dc6b", size = 24106053, upload-time = "2026-10-08T07:40:16.915Z" },
+    { url = "https://files.pythonhosted.org/packages/66/6e/84f0f784b1e4b87ab6692b4c404850b1cf6568459f82ccba7fa7d5103125/litellm-1.101.6-cp310-abi3-win_amd64.whl", hash = "sha256:4e6d8e5a46b406917624e16bfa1eafc1520dae5fb6fd116fdc0a5bc789340bbf", size = 23908401, upload-time = "2026-10-08T07:40:22.399Z" },
 ]
 
 [[package]]
@@ -4537,11 +4537,11 @@ wheels = [
 
 [[package]]
 name = "sqlparse"
-version = "0.6.0"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5f/d3/3f06a1006f2261d1342aefb3c71eed02f5d4ca5bdbecd86ebc12ad38306e/sqlparse-0.6.0.tar.gz", hash = "sha256:113c35c75365ab9cc9c7231d68c6428fb11c085fc8e9eb1ad659b7ddbf6cd2b9", size = 178477, upload-time = "2026-08-13T19:16:06.396Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/e0/361c764ea58cc1a75f7b4b424a74b08449db8bfa5e9199c7275999fdd1b9/sqlparse-0.6.1.tar.gz", hash = "sha256:ca722573f848ff2d30e40ea30f53a104b7dea7635ea9285891263eb2c58fb6e7", size = 182236, upload-time = "2026-11-01T18:06:45.951Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d9/50/f00935da0ec7cbf325f8dc4f772ae46fbc7b672dd62876e73f0a94adda57/sqlparse-0.6.0-py3-none-any.whl", hash = "sha256:b861c0288ce2fa56209a9a6412d2e066ac664b3873b89c26c9d8415e8e32996f", size = 50070, upload-time = "2026-08-13T19:16:04.062Z" },
+    { url = "https://files.pythonhosted.org/packages/df/ff/2fee788e82e75be8f210c65c5d103bf44c880e3769c884652a4cd911b8ba/sqlparse-0.6.1-py3-none-any.whl", hash = "sha256:3be5a72d04c873d690d7c6dedd33d6fae2ef82759881ceec02fc2efd0cba564f", size = 51200, upload-time = "2026-11-01T18:06:47.434Z" },
 ]
 
 [[package]]
@@ -4612,6 +4612,7 @@ dependencies = [
     { name = "asyncpg" },
     { name = "certifi" },
     { name = "cryptography" },
+    { name = "filelock" },
     { name = "func-timeout" },
     { name = "google-genai" },
     { name = "huggingface-hub" },
@@ -4694,8 +4695,8 @@ presto = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aiomysql", marker = "extra == 'dashboard'", specifier = ">=0.2.0" },
-    { name = "aiomysql", marker = "extra == 'mysql'", specifier = ">=0.2.0" },
+    { name = "aiomysql", marker = "extra == 'dashboard'", specifier = ">=0.3.0" },
+    { name = "aiomysql", marker = "extra == 'mysql'", specifier = ">=0.3.0" },
     { name = "anyio", specifier = ">=4.14.2" },
     { name = "asyncpg", specifier = ">=0.30.0" },
     { name = "authlib", marker = "extra == 'dashboard'", specifier = ">=1.9.1" },
@@ -4706,6 +4707,7 @@ requires-dist = [
     { name = "cryptography", marker = "extra == 'dashboard'", specifier = ">=50.0.0" },
     { name = "cryptography", marker = "extra == 'mysql'", specifier = ">=50.0.0" },
     { name = "fastapi", marker = "extra == 'dashboard'", specifier = ">=0.141.1" },
+    { name = "filelock", specifier = ">=4.3.0" },
     { name = "func-timeout", specifier = ">=4.3.5" },
     { name = "google-genai", specifier = ">=1.0.0" },
     { name = "greenlet", marker = "extra == 'dashboard'", specifier = ">=3.0.0" },
@@ -4720,12 +4722,12 @@ requires-dist = [
     { name = "jupyter", marker = "extra == 'notebook'", specifier = ">=1.1.1" },
     { name = "jupyter-server", marker = "extra == 'notebook'", specifier = ">=2.21.0" },
     { name = "jupyterlab", marker = "extra == 'notebook'", specifier = ">=4.6.4" },
-    { name = "litellm", marker = "extra == 'litellm'", specifier = ">=1.100.4" },
+    { name = "litellm", marker = "extra == 'litellm'", specifier = ">=1.101.3" },
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "matplotlib", specifier = ">=3.10.5" },
-    { name = "mistune", marker = "extra == 'notebook'", specifier = ">=3.3.0" },
+    { name = "mistune", marker = "extra == 'notebook'", specifier = ">=3.3.4" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6" },
-    { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.5" },
+    { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.7.7" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.26" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11.0" },
     { name = "nbconvert", marker = "extra == 'notebook'", specifier = ">=7.17.2" },
@@ -4739,7 +4741,7 @@ requires-dist = [
     { name = "pyhive", marker = "extra == 'presto'", specifier = ">=0.7.0" },
     { name = "pymysql", marker = "extra == 'dashboard'", specifier = ">=1.1.1" },
     { name = "pymysql", marker = "extra == 'mysql'", specifier = ">=1.1.1" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.24.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
@@ -4750,7 +4752,7 @@ requires-dist = [
     { name = "sqlalchemy", specifier = ">=2.0.41" },
     { name = "sqlalchemy", marker = "extra == 'db2'", specifier = ">=2.0" },
     { name = "sqlglot", specifier = ">=27.0.0" },
-    { name = "sqlparse", specifier = ">=0.6.0" },
+    { name = "sqlparse", specifier = ">=0.6.1" },
     { name = "starlette", marker = "extra == 'dashboard'", specifier = ">=1.3.1" },
     { name = "tornado", marker = "extra == 'notebook'", specifier = ">=6.6.1" },
     { name = "tqdm", specifier = ">=4.67.1" },
