@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { NEEDS_SERVER, STATIC, at } from "./site";
 
 /**
  * The claim Goal 1 makes is: paste a link anywhere and the recipient sees what
@@ -61,7 +62,7 @@ async function settled(page: Page) {
 }
 
 async function openFresh(page: Page, url: string) {
-  await page.goto(url);
+  await page.goto(at(url));
   await page.waitForLoadState("networkidle");
   await settled(page);
 }
@@ -100,6 +101,7 @@ test.describe("a link reproduces the view", () => {
   });
 
   test("the playground opens the record the address names", async ({ page }) => {
+    test.skip(STATIC, NEEDS_SERVER);
     // The address was being erased before the view read it. The view reports
     // what it has open so the URL can follow; on mount it had nothing open,
     // reported "no record", and that rewrote `/run/{id}/record/X` to
@@ -116,6 +118,7 @@ test.describe("a link reproduces the view", () => {
   test("the playground follows the address between two records", async ({
     page,
   }) => {
+    test.skip(STATIC, NEEDS_SERVER);
     // The auto-load guard was keyed on the benchmark alone, so moving between
     // two records of the same benchmark returned early and left the first one
     // on screen while the URL said the second.
@@ -149,6 +152,7 @@ test.describe("a link reproduces the view", () => {
   test("the playground falls back when the address names no record", async ({
     page,
   }) => {
+    test.skip(STATIC, NEEDS_SERVER);
     // The other half of the same rule: with nothing named, the view is free to
     // choose, and the address follows what it chose.
     await openFresh(page, `/run/${BENCHMARK}`);
@@ -208,6 +212,8 @@ test.describe("a link reproduces the view", () => {
 });
 
 test.describe("a record detail leads into the playground", () => {
+  test.skip(STATIC, NEEDS_SERVER);
+
   test("the button carries the benchmark, the record and the pipeline", async ({
     page,
   }) => {
@@ -278,7 +284,11 @@ test.describe("the short-link control hands over a working address", () => {
     // empty and ready, every alias read as unknown, and the link died as a
     // not-found. The address moved to a query parameter; the lookup had not.
     const aliases = await (
-      await request.get(`/api/benchmarks/${BENCHMARK}/pipeline-aliases`)
+      await request.get(
+        STATIC
+          ? at(`/data/benchmarks/${BENCHMARK}/aliases.json`)
+          : `/api/benchmarks/${BENCHMARK}/pipeline-aliases`
+      )
     ).json();
     const short = aliases.by_pipeline[PIPELINE];
     expect(short, "the fixture pipeline should have an alias").toBeTruthy();
@@ -317,7 +327,7 @@ test.describe("links that do not resolve say so", () => {
     // looking at. They read the path segment, so from `/insights?benchmark=x`
     // they dropped it and sent you to an empty picker instead of the same
     // benchmark's errors.
-    await page.goto(`/insights?benchmark=${BENCHMARK}`);
+    await page.goto(at(`/insights?benchmark=${BENCHMARK}`));
     await expect(page.getByText(/Metrics Comparison/i).first()).toBeVisible({
       timeout: 15000,
     });
@@ -342,8 +352,8 @@ test.describe("links that do not resolve say so", () => {
     // Plain goto rather than openFresh: this page keeps a session poll going,
     // so `networkidle` never arrives and waiting for it only times out. The
     // assertion below is what the test is about.
-    await page.goto("/errors?benchmark=no-such-benchmark");
-    await expect(page.getByText(/has no benchmark called/i)).toBeVisible({
+    await page.goto(at("/errors?benchmark=no-such-benchmark"));
+    await expect(page.getByText(/no benchmark called/i)).toBeVisible({
       timeout: 15000,
     });
   });

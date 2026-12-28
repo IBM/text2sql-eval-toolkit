@@ -182,6 +182,15 @@ jobs:
       - name: Playwright
         working-directory: dashboard
         run: npx playwright test
+      - name: Playwright, against the static site
+        # The same links, on the build GitHub Pages serves: files only, under a
+        # path, with no server to rewrite an address.
+        working-directory: dashboard
+        run: |
+          npm run build:static
+          npx playwright test
+        env:
+          E2E_STATIC: "1"
       - name: Upload traces
         if: failure()
         uses: actions/upload-artifact@v4
