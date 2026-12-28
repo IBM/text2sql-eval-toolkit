@@ -16,6 +16,7 @@ import {
   InlineLoading,
 } from "@carbon/react";
 import { SignInRequiredError, apiFetch, apiUrl } from "../lib/api";
+import { STATIC_SITE } from "../lib/site";
 
 interface Props {
   benchmarkId: string;
@@ -215,7 +216,11 @@ export const BenchmarkDetail: React.FC<Props> = ({
         <InlineNotification
           kind="info"
           title="Overall scores only"
-          subtitle={`${benchmarkId} publishes its overall scores. Its breakdown by query category, its questions, SQL and per-record results are only available to signed-in users.`}
+          subtitle={
+            STATIC_SITE
+              ? `${benchmarkId} publishes its overall scores. Its breakdown by query category, its questions, SQL and per-record results are not published.`
+              : `${benchmarkId} publishes its overall scores. Its breakdown by query category, its questions, SQL and per-record results are only available to signed-in users.`
+          }
           lowContrast
           hideCloseButton
         />

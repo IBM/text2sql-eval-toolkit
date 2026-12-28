@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "@carbon/react";
+import { withBase } from "../lib/site";
 
 /**
  * A navigation item that is genuinely a link.
@@ -63,7 +64,7 @@ export const NavLink: React.FC<Props> = ({
   return (
     <Button
       as="a"
-      href={href ?? undefined}
+      href={href ? withBase(href) : undefined}
       kind="ghost"
       size="sm"
       disabled={inert}

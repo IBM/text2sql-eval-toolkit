@@ -1,4 +1,9 @@
-import { SignInRequiredError, apiUrl, isSignInRequired } from "../lib/api";
+import {
+  SignInRequiredError,
+  apiUrl,
+  isSignInRequired,
+  request,
+} from "../lib/api";
 import type {
   BenchmarkConfigInput,
   BenchmarkConfigResponse,
@@ -27,7 +32,7 @@ async function parseJsonResponse<T>(res: Response): Promise<T> {
 }
 
 export async function fetchBenchmarks(): Promise<BenchmarkSummary[]> {
-  const res = await fetch(apiUrl("/api/benchmarks"));
+  const res = await request(apiUrl("/api/benchmarks"));
   const data = await parseJsonResponse<BenchmarksResponse>(res);
   return data.items;
 }
@@ -35,7 +40,7 @@ export async function fetchBenchmarks(): Promise<BenchmarkSummary[]> {
 export async function fetchBenchmarkConfig(
   benchmarkId: string
 ): Promise<BenchmarkConfigResponse> {
-  const res = await fetch(
+  const res = await request(
     apiUrl(`/api/benchmarks/${encodeURIComponent(benchmarkId)}/config`)
   );
   return parseJsonResponse<BenchmarkConfigResponse>(res);
@@ -44,7 +49,7 @@ export async function fetchBenchmarkConfig(
 export async function createBenchmark(
   payload: CreateBenchmarkRequest
 ): Promise<BenchmarkConfigResponse> {
-  const res = await fetch(apiUrl("/api/benchmarks"), {
+  const res = await request(apiUrl("/api/benchmarks"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -56,7 +61,7 @@ export async function updateBenchmark(
   benchmarkId: string,
   payload: BenchmarkConfigInput
 ): Promise<BenchmarkConfigResponse> {
-  const res = await fetch(
+  const res = await request(
     apiUrl(`/api/benchmarks/${encodeURIComponent(benchmarkId)}`),
     {
       method: "PUT",
@@ -72,7 +77,7 @@ export async function uploadBenchmarkLogo(
   benchmarkId: string
 ): Promise<string> {
   const base64 = await fileToBase64(file);
-  const res = await fetch(apiUrl("/api/benchmarks/logo-upload"), {
+  const res = await request(apiUrl("/api/benchmarks/logo-upload"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

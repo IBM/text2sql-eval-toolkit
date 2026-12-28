@@ -22,6 +22,7 @@
  */
 import DOMPurify from "dompurify";
 import { marked } from "marked";
+import { docAssetBase, withBase } from "./site";
 
 /**
  * LaTeX, kept out of the reach of Markdown's escape rule.
@@ -181,20 +182,23 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
     if (/^https?:\/\//i.test(href)) {
       node.setAttribute("target", "_blank");
       node.setAttribute("rel", "noopener noreferrer");
+    } else if (href.startsWith("/") && !href.startsWith("//")) {
+      // A link into the rest of the dashboard, which need not be at the root.
+      node.setAttribute("href", withBase(href));
     }
     return;
   }
 
   // Notes reference their screenshots relatively, as `assets/foo.png`, so the
   // same Markdown renders on GitHub. In the dashboard a relative path would
-  // resolve against `/docs/<name>` and 404, so it is rewritten to the endpoint
+  // resolve against `/docs/<name>` and 404, so it is rewritten to the address
   // that serves them. Only that one prefix: anything else -- an absolute path,
   // another origin, a data: URI -- is left exactly as written, so this cannot
   // become a way to point an image somewhere unexpected.
   if (node instanceof HTMLImageElement) {
     const src = node.getAttribute("src") || "";
     if (src.startsWith("assets/")) {
-      node.setAttribute("src", `/api/docs/${src}`);
+      node.setAttribute("src", docAssetBase() + src.slice("assets/".length));
     }
   }
 });

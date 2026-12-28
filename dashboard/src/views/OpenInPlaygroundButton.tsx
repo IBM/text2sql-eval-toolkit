@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "@carbon/react";
 import { Launch } from "@carbon/icons-react";
 import { routes } from "../lib/routes";
+import { STATIC_SITE, withBase } from "../lib/site";
 
 /**
  * Take the record on screen into the Eval Playground.
@@ -41,7 +42,8 @@ export const OpenInPlaygroundButton: React.FC<Props> = ({
   onNavigate,
   size = "sm",
 }) => {
-  if (!benchmarkId || !recordId) return null;
+  // The playground runs SQL, and the static site has nothing to run it on.
+  if (STATIC_SITE || !benchmarkId || !recordId) return null;
 
   const href = routes.run(benchmarkId, recordId, pipeline ?? null);
 
@@ -64,7 +66,7 @@ export const OpenInPlaygroundButton: React.FC<Props> = ({
   return (
     <Button
       as="a"
-      href={href}
+      href={withBase(href)}
       kind="ghost"
       size={size}
       renderIcon={Launch}

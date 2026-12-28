@@ -21,14 +21,17 @@ import {
   DataTableSkeleton,
   InlineLoading,
 } from "@carbon/react";
-import { apiFetch, apiUrl } from "../lib/api";
+import { apiFetch, apiUrl, request } from "../lib/api";
+import { STATIC_SITE } from "../lib/site";
 import type { BenchmarkSummary } from "../types/benchmark";
 import { BenchmarkSelect } from "./BenchmarkSelect";
 import { highlightSql } from "../lib/sql";
 import { ResultTableView } from "./ResultTableView";
 import { resolveDetailPipeline } from "../lib/detailPipeline";
 import { OpenInPlaygroundButton } from "./OpenInPlaygroundButton";
+import { PublishedRecordNote } from "./PublishedRecordNote";
 import {
+  type MetricDefinition,
   type MetricDefinitionsResponse,
   buildMetricInsightsSelectGroups,
   flattenMetricInsightsSelectNames,
@@ -123,6 +126,17 @@ interface AddGroundTruthSqlResponse {
   added: boolean;
   message: string;
   ground_truth_count: number;
+}
+
+/**
+ * The metrics worth offering as a column and a filter.
+ *
+ * The static site's listing carries numbers only, so a text metric chosen there
+ * would read "N/A" on every row. It was never a filter: the server compares
+ * numbers too. The text itself is in each record's detail panel.
+ */
+function listableMetrics(metrics: MetricDefinition[]): MetricDefinition[] {
+  return STATIC_SITE ? metrics.filter((m) => m.value_type !== "text") : metrics;
 }
 
 function formatMetricValue(value: any): string {
@@ -272,7 +286,7 @@ export const ErrorAnalysis: React.FC<Props> = ({
   const [metricDefinitionsError, setMetricDefinitionsError] = useState<string | null>(null);
 
   const metricInsightsGroups = useMemo(
-    () => buildMetricInsightsSelectGroups(metricDefinitions?.metrics ?? []),
+    () => buildMetricInsightsSelectGroups(listableMetrics(metricDefinitions?.metrics ?? [])),
     [metricDefinitions]
   );
 
@@ -299,7 +313,7 @@ export const ErrorAnalysis: React.FC<Props> = ({
 
   useEffect(() => {
     if (!metricDefinitions?.metrics?.length) return;
-    const groups = buildMetricInsightsSelectGroups(metricDefinitions.metrics);
+    const groups = buildMetricInsightsSelectGroups(listableMetrics(metricDefinitions.metrics));
     const names = flattenMetricInsightsSelectNames(groups);
     if (names.length === 0) return;
     const allowed = new Set(names);
@@ -358,7 +372,7 @@ export const ErrorAnalysis: React.FC<Props> = ({
   useEffect(() => {
     const loadDefaultPipeline = async () => {
       try {
-        const res = await fetch(
+        const res = await request(
           apiUrl(`/api/benchmarks/${benchmarkId}/summary/by-category`)
         );
         if (!res.ok) return;
@@ -533,7 +547,7 @@ export const ErrorAnalysis: React.FC<Props> = ({
     try {
       setModifyLoading(true);
       setModifyError(null);
-      const res = await fetch(apiUrl(`/api/benchmarks/${benchmarkId}/execute`), {
+      const res = await request(apiUrl(`/api/benchmarks/${benchmarkId}/execute`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -567,7 +581,7 @@ export const ErrorAnalysis: React.FC<Props> = ({
       setAddGroundTruthLoading(true);
       setAddGroundTruthError(null);
       setAddGroundTruthSuccess(null);
-      const res = await fetch(apiUrl(`/api/benchmarks/${benchmarkId}/ground-truth-sql`), {
+      const res = await request(apiUrl(`/api/benchmarks/${benchmarkId}/ground-truth-sql`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -978,6 +992,7 @@ export const ErrorAnalysis: React.FC<Props> = ({
                 )}
                 {rawJsonRecord && (
                   <section>
+                    <PublishedRecordNote />
                     <pre
                       style={{
                         margin: "0.3rem 0",
@@ -1125,17 +1140,19 @@ export const ErrorAnalysis: React.FC<Props> = ({
                           >
                             <code dangerouslySetInnerHTML={{ __html: highlightSql(sql) }} />
                           </pre>
-                          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                            <Button
-                              kind="ghost"
-                              size="sm"
-                              onClick={() =>
-                                openModifyQueryView(sql, `Ground truth SQL ${idx + 1}`)
-                              }
-                            >
-                              Modify Query
-                            </Button>
-                          </div>
+                          {!STATIC_SITE && (
+                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                              <Button
+                                kind="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  openModifyQueryView(sql, `Ground truth SQL ${idx + 1}`)
+                                }
+                              >
+                                Modify Query
+                              </Button>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </section>
@@ -1154,21 +1171,23 @@ export const ErrorAnalysis: React.FC<Props> = ({
                       >
                         <code dangerouslySetInnerHTML={{ __html: highlightSql(detail.predicted_sql || "N/A") }} />
                       </pre>
-                      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                        <Button
-                          kind="ghost"
-                          size="sm"
-                          disabled={!detail.predicted_sql}
-                          onClick={() =>
-                            openModifyQueryView(
-                              detail.predicted_sql || "",
-                              "Predicted SQL"
-                            )
-                          }
-                        >
-                          Modify Query
-                        </Button>
-                      </div>
+                      {!STATIC_SITE && (
+                        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                          <Button
+                            kind="ghost"
+                            size="sm"
+                            disabled={!detail.predicted_sql}
+                            onClick={() =>
+                              openModifyQueryView(
+                                detail.predicted_sql || "",
+                                "Predicted SQL"
+                              )
+                            }
+                          >
+                            Modify Query
+                          </Button>
+                        </div>
+                      )}
                     </section>
                     <section>
                       <h4 style={{ margin: "0.25rem 0", color: "#0f62fe" }}>Evaluation metrics</h4>

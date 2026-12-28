@@ -2,11 +2,12 @@ import React, { useEffect, useState } from "react";
 import { CodeSnippet, Link } from "@carbon/react";
 
 import { type DeploymentInfo, fetchDeployment, formatSnapshot } from "../lib/session";
+import {
+  REPOSITORY_URL as REPO_URL,
+  RESULTS_DATASET_URL as RESULTS_URL,
+} from "../lib/site";
 
-const REPO_URL = "https://github.com/IBM/text2sql-eval-toolkit";
 const PYPI_URL = "https://pypi.org/project/text2sql-eval-toolkit/";
-const RESULTS_URL =
-  "https://huggingface.co/datasets/text2sql-eval-toolkit/text2sql-eval-results";
 
 // Backslashes are doubled because this is a template literal: `\.` would be
 // read as an escape and the backslash dropped, so a reader copying the snippet

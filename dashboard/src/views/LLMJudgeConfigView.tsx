@@ -9,6 +9,7 @@ import {
 import { Add, Code, Copy, Edit, TrashCan } from "@carbon/icons-react";
 import type { Diagnostic } from "@codemirror/lint";
 import { apiFetch, apiUrl } from "../lib/api";
+import { STATIC_SITE } from "../lib/site";
 import {
   formatConfig,
   missingRequiredFields,
@@ -333,15 +334,17 @@ export const LLMJudgeConfigView: React.FC = () => {
         }}
       >
         <h3 style={{ margin: 0 }}>LLM-as-judge configuration</h3>
-        <Button
-          kind="ghost"
-          size="sm"
-          renderIcon={Add}
-          onClick={startNewConfig}
-          disabled={loading}
-        >
-          New config
-        </Button>
+        {!STATIC_SITE && (
+          <Button
+            kind="ghost"
+            size="sm"
+            renderIcon={Add}
+            onClick={startNewConfig}
+            disabled={loading}
+          >
+            New config
+          </Button>
+        )}
       </div>
       {error && (
         <InlineNotification
@@ -418,24 +421,26 @@ export const LLMJudgeConfigView: React.FC = () => {
           className="cds--label"
           style={{ marginBottom: 0 }}
         >
-          Config YAML (edit and save)
+          {STATIC_SITE ? "Config YAML" : "Config YAML (edit and save)"}
         </label>
-        <Button
-          kind="ghost"
-          size="sm"
-          renderIcon={Code}
-          onClick={reformat}
-          disabled={!editing || parse.ok === false}
-        >
-          Format
-        </Button>
+        {!STATIC_SITE && (
+          <Button
+            kind="ghost"
+            size="sm"
+            renderIcon={Code}
+            onClick={reformat}
+            disabled={!editing || parse.ok === false}
+          >
+            Format
+          </Button>
+        )}
       </div>
       <div id="llm-config-editor">
         <CodeEditor
           value={raw}
           onChange={setRaw}
           diagnostics={diagnostics}
-          readOnly={!editing}
+          readOnly={STATIC_SITE || !editing}
           ariaLabel="Judge configuration, YAML"
         />
       </div>
@@ -451,78 +456,80 @@ export const LLMJudgeConfigView: React.FC = () => {
           {parse.error.message}
         </p>
       )}
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        {renameTo === null && (
-          <Button
-            kind="primary"
-            onClick={() => void saveConfig()}
-            disabled={!editing || loading || parse.ok === false}
-          >
-            {newName !== null ? "Create config" : "Save config"}
-          </Button>
-        )}
-        {newName !== null && (
-          <Button kind="secondary" onClick={cancelNewConfig} disabled={loading}>
-            Cancel
-          </Button>
-        )}
-
-        {/* Renaming replaces the row while it is in progress: confirming or
-            cancelling it is the only thing that makes sense with a half-typed
-            name in the field above. */}
-        {renameTo !== null && (
-          <>
+      {!STATIC_SITE && (
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          {renameTo === null && (
             <Button
               kind="primary"
-              onClick={() => void renameConfig()}
-              disabled={loading || !renameTo.trim()}
+              onClick={() => void saveConfig()}
+              disabled={!editing || loading || parse.ok === false}
+            >
+              {newName !== null ? "Create config" : "Save config"}
+            </Button>
+          )}
+          {newName !== null && (
+            <Button kind="secondary" onClick={cancelNewConfig} disabled={loading}>
+              Cancel
+            </Button>
+          )}
+
+          {/* Renaming replaces the row while it is in progress: confirming or
+              cancelling it is the only thing that makes sense with a half-typed
+              name in the field above. */}
+          {renameTo !== null && (
+            <>
+              <Button
+                kind="primary"
+                onClick={() => void renameConfig()}
+                disabled={loading || !renameTo.trim()}
+              >
+                Rename
+              </Button>
+              <Button
+                kind="secondary"
+                onClick={() => setRenameTo(null)}
+                disabled={loading}
+              >
+                Cancel rename
+              </Button>
+            </>
+          )}
+
+          {newName === null && renameTo === null && selected && (
+            <Button
+              kind="secondary"
+              renderIcon={Copy}
+              onClick={duplicateConfig}
+              disabled={loading}
+            >
+              Duplicate
+            </Button>
+          )}
+          {/* Only a config in the data root can move. A packaged one is shared
+              with every install, so the server refuses; offering the button
+              anyway would be offering a guaranteed error. */}
+          {newName === null && renameTo === null && selected?.user_defined && (
+            <Button
+              kind="secondary"
+              renderIcon={Edit}
+              onClick={startRename}
+              disabled={loading}
             >
               Rename
             </Button>
+          )}
+          {newName === null && renameTo === null && selected?.user_defined && (
             <Button
-              kind="secondary"
-              onClick={() => setRenameTo(null)}
+              kind="danger--tertiary"
+              renderIcon={TrashCan}
+              onClick={() => void deleteConfig()}
               disabled={loading}
             >
-              Cancel rename
+              Delete
             </Button>
-          </>
-        )}
-
-        {newName === null && renameTo === null && selected && (
-          <Button
-            kind="secondary"
-            renderIcon={Copy}
-            onClick={duplicateConfig}
-            disabled={loading}
-          >
-            Duplicate
-          </Button>
-        )}
-        {/* Only a config in the data root can move. A packaged one is shared
-            with every install, so the server refuses; offering the button
-            anyway would be offering a guaranteed error. */}
-        {newName === null && renameTo === null && selected?.user_defined && (
-          <Button
-            kind="secondary"
-            renderIcon={Edit}
-            onClick={startRename}
-            disabled={loading}
-          >
-            Rename
-          </Button>
-        )}
-        {newName === null && renameTo === null && selected?.user_defined && (
-          <Button
-            kind="danger--tertiary"
-            renderIcon={TrashCan}
-            onClick={() => void deleteConfig()}
-            disabled={loading}
-          >
-            Delete
-          </Button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

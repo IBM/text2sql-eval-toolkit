@@ -15,10 +15,12 @@ import {
   TextInput,
   TextArea,
 } from "@carbon/react";
-import { apiFetch, apiUrl } from "../lib/api";
+import { apiFetch, apiUrl, request } from "../lib/api";
+import { STATIC_SITE } from "../lib/site";
 import { highlightSql } from "../lib/sql";
 import { ResultTableView } from "./ResultTableView";
 import { OpenInPlaygroundButton } from "./OpenInPlaygroundButton";
+import { PublishedRecordNote } from "./PublishedRecordNote";
 
 interface Props {
   benchmarkId: string;
@@ -355,7 +357,7 @@ export const PipelineDetailView: React.FC<Props> = ({
     try {
       setModifyLoading(true);
       setModifyError(null);
-      const res = await fetch(apiUrl(`/api/benchmarks/${benchmarkId}/execute`), {
+      const res = await request(apiUrl(`/api/benchmarks/${benchmarkId}/execute`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -389,7 +391,7 @@ export const PipelineDetailView: React.FC<Props> = ({
       setAddGroundTruthLoading(true);
       setAddGroundTruthError(null);
       setAddGroundTruthSuccess(null);
-      const res = await fetch(apiUrl(`/api/benchmarks/${benchmarkId}/ground-truth-sql`), {
+      const res = await request(apiUrl(`/api/benchmarks/${benchmarkId}/ground-truth-sql`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -670,6 +672,7 @@ export const PipelineDetailView: React.FC<Props> = ({
                 )}
                 {rawJsonRecord && (
                   <section>
+                    <PublishedRecordNote />
                     <pre
                       style={{
                         margin: "0.3rem 0",
@@ -813,17 +816,19 @@ export const PipelineDetailView: React.FC<Props> = ({
                           >
 <code dangerouslySetInnerHTML={{ __html: highlightSql(sql) }} />
                           </pre>
-                          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                            <Button
-                              kind="ghost"
-                              size="sm"
-                              onClick={() =>
-                                openModifyQueryView(sql, `Ground truth SQL ${idx + 1}`)
-                              }
-                            >
-                              Modify Query
-                            </Button>
-                          </div>
+                          {!STATIC_SITE && (
+                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                              <Button
+                                kind="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  openModifyQueryView(sql, `Ground truth SQL ${idx + 1}`)
+                                }
+                              >
+                                Modify Query
+                              </Button>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </section>
@@ -843,21 +848,23 @@ export const PipelineDetailView: React.FC<Props> = ({
                       >
 <code dangerouslySetInnerHTML={{ __html: highlightSql(detail.predicted_sql || "N/A") }} />
                       </pre>
-                      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                        <Button
-                          kind="ghost"
-                          size="sm"
-                          disabled={!detail.predicted_sql}
-                          onClick={() =>
-                            openModifyQueryView(
-                              detail.predicted_sql || "",
-                              "Predicted SQL"
-                            )
-                          }
-                        >
-                          Modify Query
-                        </Button>
-                      </div>
+                      {!STATIC_SITE && (
+                        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                          <Button
+                            kind="ghost"
+                            size="sm"
+                            disabled={!detail.predicted_sql}
+                            onClick={() =>
+                              openModifyQueryView(
+                                detail.predicted_sql || "",
+                                "Predicted SQL"
+                              )
+                            }
+                          >
+                            Modify Query
+                          </Button>
+                        </div>
+                      )}
                     </section>
 
                     <section>
