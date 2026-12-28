@@ -24,6 +24,7 @@
         "description": "Beaver BEAVER-MAY-2025 release - 209 questions https://github.com/peterbaile/beaver-may-2025",
         "logo": "beaver.png",
         "name": "beaver",
+        "num_records": 209,
         "predictions": "results/beaver-predictions.json",
         "requires_sign_in": true,
         "schema": "benchmarks/beaver-schema.json"

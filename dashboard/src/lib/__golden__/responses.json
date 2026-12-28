@@ -1,0 +1,4139 @@
+[
+ {
+  "url": "/api/me",
+  "status": 200,
+  "body": {
+   "tier": "public",
+   "mode": "public",
+   "email": null,
+   "signed_in": false,
+   "can_run_judge": false,
+   "can_mutate": false,
+   "role": "read_only",
+   "can_manage_users": false,
+   "judge_usage": null
+  }
+ },
+ {
+  "url": "/api/deployment",
+  "status": 200,
+  "body": {
+   "mode": "public",
+   "toolkit_version": "0.0.0",
+   "data_revision": "v0.0.0-golden",
+   "data_provisioned_at": "2026-01-02T03:04:05Z",
+   "results_are_precomputed": true,
+   "sign_in_available": false,
+   "judge_available": false
+  }
+ },
+ {
+  "url": "/api/benchmarks",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "benchmark_id": "demo",
+     "name": "demo",
+     "description": "The demo benchmark.",
+     "db_type": "sqlite",
+     "num_records": 10,
+     "num_pipelines": 3,
+     "logo": "demo.png",
+     "eval_results_bytes": 17566,
+     "requires_sign_in": false,
+     "details_locked": false
+    },
+    {
+     "benchmark_id": "gated",
+     "name": "gated",
+     "description": "The gated benchmark.",
+     "db_type": "sqlite",
+     "num_records": 1,
+     "num_pipelines": 1,
+     "logo": null,
+     "eval_results_bytes": 563,
+     "requires_sign_in": true,
+     "details_locked": true
+    },
+    {
+     "benchmark_id": "summary_only",
+     "name": "summary_only",
+     "description": "The summary_only benchmark.",
+     "db_type": "sqlite",
+     "num_records": 3,
+     "num_pipelines": 3,
+     "logo": null,
+     "eval_results_bytes": null,
+     "requires_sign_in": false,
+     "details_locked": false
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/evaluation-metric-definitions",
+  "status": 200,
+  "body": {
+   "groups": [
+    "Execution match"
+   ],
+   "metrics": [
+    {
+     "group": "Execution match",
+     "name": "execution_accuracy",
+     "description": "Same result.",
+     "value_type": "binary"
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/llm-judge/configs",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "name": "golden_judge",
+     "path": "",
+     "user_defined": false
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/llm-judge/configs/golden_judge",
+  "status": 200,
+  "body": {
+   "model": {
+    "id": "wxai:some/model"
+   },
+   "prompt_template": "Judge {question}\n"
+  }
+ },
+ {
+  "url": "/api/llm-judge/configs/missing",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/docs",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "name": "a-note",
+     "title": "A note",
+     "summary": "Its first paragraph."
+    }
+   ],
+   "available": true
+  }
+ },
+ {
+  "url": "/api/docs/a-note",
+  "status": 200,
+  "body": {
+   "name": "a-note",
+   "title": "A note",
+   "markdown": "# A note\n\nIts first paragraph.\n\n![shot](assets/shot.png)\n\n[Compare](/compare?benchmark=demo)\n"
+  }
+ },
+ {
+  "url": "/api/docs/missing",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 10,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?page=2&page_size=4",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 10,
+   "page": 2,
+   "page_size": 4
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?page=99&page_size=4",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 10,
+   "page": 99,
+   "page_size": 4
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?page=0",
+  "status": 422,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?page_size=501",
+  "status": 422,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=ORDERS",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=50%25",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=_",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 2,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=%5C",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=STRASSE",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=rec-0",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 9,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?q=nothing+matches+this",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 10,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?value=0",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 10,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=unknown&value=0",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=unknown&value=0",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&value=1&op=nonsense",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&value=abc",
+  "status": 422,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi&metric=llm_score&value=1",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 4,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts&value=1&q=orders",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts&metric=subset_non_empty_execution_accuracy&value=1",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 5,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&failed_only=true",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 5,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?failed_only=true",
+  "status": 400,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline2=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts&disagree=true",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 5,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline2=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts&disagree=true&metric2=subset_non_empty_execution_accuracy",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline2=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts&disagree=true&metric=llm_score&metric2=execution_accuracy&value=1",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline2=unknown&disagree=true",
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline2=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts&disagree=false",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-07",
+     "question": "Backslash \\ in a question",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {},
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 10,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=llm_score&value=0.5&op=eq",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=llm_score&value=0.5&op=ne",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 6,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=llm_score&value=0.5&op=lt",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 2,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=llm_score&value=0.5&op=gt",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 4,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=llm_score&value=0.5&op=le",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-02",
+     "question": "List snake_case columns",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.0,
+       "llm_explanation": "because 2",
+       "prompt_tokens": 12
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-06",
+     "question": "Orders per customer",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.0,
+       "llm_explanation": "because 6",
+       "prompt_tokens": 16
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    }
+   ],
+   "total": 5,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&metric=llm_score&value=0.5&op=ge",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "record_id": "rec-00",
+     "question": "How many customers are there?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 0.5,
+       "llm_explanation": "because 0",
+       "prompt_tokens": 10
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "50% of a_b?",
+     "question": "What share is above 50%?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 1",
+       "prompt_tokens": 11
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-03",
+     "question": "Welche Straße ist die längste?",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 3",
+       "prompt_tokens": 13
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-04",
+     "question": "HOW MANY ORDERS?",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 4",
+       "prompt_tokens": 14
+      }
+     }
+    },
+    {
+     "record_id": "rec-05",
+     "question": "Asked as an utterance",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 1.0,
+       "llm_explanation": "because 5",
+       "prompt_tokens": 15
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    },
+    {
+     "record_id": "rec-08",
+     "question": "Count the orders",
+     "predictions": {
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": 1,
+       "llm_score": 0.5,
+       "llm_explanation": "because 8",
+       "prompt_tokens": 18
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": false
+      }
+     }
+    },
+    {
+     "record_id": "rec-09",
+     "question": "Largest result",
+     "predictions": {
+      "vllm:model-c-greedy-zero-shot-chatapi": {
+       "llm_score": 1.0
+      },
+      "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+       "execution_accuracy": 1,
+       "subset_non_empty_execution_accuracy": 0,
+       "llm_score": 1.0,
+       "llm_explanation": "because 9",
+       "prompt_tokens": 19
+      },
+      "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+       "execution_accuracy": 0,
+       "subset_non_empty_execution_accuracy": true
+      }
+     }
+    }
+   ],
+   "total": 7,
+   "page": 1,
+   "page_size": 25
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/summary",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "default_sort_metric": "subset_non_empty_execution_accuracy",
+   "pipelines": [
+    {
+     "name": "vllm:model-c-greedy-zero-shot-chatapi",
+     "metrics": {
+      "llm_score": {
+       "average": 1.0,
+       "stddev": 0.0
+      }
+     }
+    },
+    {
+     "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.4444444444444444,
+       "stddev": 0.0
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.5555555555555556,
+       "stddev": 0.0
+      },
+      "llm_score": {
+       "average": 0.6111111111111112,
+       "stddev": 0.0
+      },
+      "prompt_tokens": {
+       "average": 14.222222222222221,
+       "stddev": 0.0
+      }
+     }
+    },
+    {
+     "name": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.4444444444444444,
+       "stddev": 0.0
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.5555555555555556,
+       "stddev": 0.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/summary/by-category",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "default_sort_metric": "subset_non_empty_execution_accuracy",
+   "overall": [
+    {
+     "name": "vllm:model-c-greedy-zero-shot-chatapi",
+     "metrics": {
+      "llm_score": {
+       "average": 1.0,
+       "stddev": 0.0,
+       "n": 4,
+       "ci95_low": 0.5100999795960008,
+       "ci95_high": 1.0
+      }
+     }
+    },
+    {
+     "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.4444444444444444,
+       "stddev": 0.5270462766947299,
+       "n": 9,
+       "ci95_low": 0.188775429471914,
+       "ci95_high": 0.7333526542559703
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.5555555555555556,
+       "stddev": 0.5270462766947299,
+       "n": 9,
+       "ci95_low": 0.2666473457440297,
+       "ci95_high": 0.811224570528086
+      },
+      "llm_score": {
+       "average": 0.6111111111111112,
+       "stddev": 0.4166666666666667,
+       "n": 9,
+       "ci95_low": 0.3388888888888889,
+       "ci95_high": 0.8833333333333334
+      },
+      "prompt_tokens": {
+       "average": 14.222222222222221,
+       "stddev": 3.073181485764296,
+       "n": 9,
+       "ci95_low": 12.214410318189548,
+       "ci95_high": 16.230034126254896
+      }
+     }
+    },
+    {
+     "name": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.4444444444444444,
+       "stddev": 0.5270462766947299,
+       "n": 9,
+       "ci95_low": 0.188775429471914,
+       "ci95_high": 0.7333526542559703
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.5555555555555556,
+       "stddev": 0.5270462766947299,
+       "n": 9,
+       "ci95_low": 0.2666473457440297,
+       "ci95_high": 0.811224570528086
+      }
+     }
+    }
+   ],
+   "categories": {
+    "simple": [
+     {
+      "name": "vllm:model-c-greedy-zero-shot-chatapi",
+      "metrics": {
+       "llm_score": {
+        "average": 1.0,
+        "stddev": 0.0,
+        "n": 2,
+        "ci95_low": 0.34237195288961925,
+        "ci95_high": 1.0
+       }
+      }
+     },
+     {
+      "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+      "metrics": {
+       "execution_accuracy": {
+        "average": 0.0,
+        "stddev": 0.0,
+        "n": 5,
+        "ci95_low": 0.0,
+        "ci95_high": 0.43449149475208104
+       },
+       "subset_non_empty_execution_accuracy": {
+        "average": 0.6,
+        "stddev": 0.5477225575051661,
+        "n": 5,
+        "ci95_low": 0.23071993220883708,
+        "ci95_high": 0.8823817688407467
+       },
+       "llm_score": {
+        "average": 0.3,
+        "stddev": 0.27386127875258304,
+        "n": 5,
+        "ci95_low": 0.05995000520724858,
+        "ci95_high": 0.5400499947927514
+       },
+       "prompt_tokens": {
+        "average": 14.0,
+        "stddev": 3.1622776601683795,
+        "n": 5,
+        "ci95_low": 11.228141417748734,
+        "ci95_high": 16.771858582251266
+       }
+      }
+     },
+     {
+      "name": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+      "metrics": {
+       "execution_accuracy": {
+        "average": 0.5,
+        "stddev": 0.5773502691896257,
+        "n": 4,
+        "ci95_low": 0.15003570882017148,
+        "ci95_high": 0.8499642911798285
+       },
+       "subset_non_empty_execution_accuracy": {
+        "average": 0.0,
+        "stddev": 0.0,
+        "n": 4,
+        "ci95_low": 0.0,
+        "ci95_high": 0.48990002040399916
+       }
+      }
+     }
+    ],
+    "has_join": [
+     {
+      "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+      "metrics": {
+       "execution_accuracy": {
+        "average": 1.0,
+        "stddev": 0.0,
+        "n": 4,
+        "ci95_low": 0.5100999795960008,
+        "ci95_high": 1.0
+       },
+       "subset_non_empty_execution_accuracy": {
+        "average": 0.5,
+        "stddev": 0.5773502691896257,
+        "n": 4,
+        "ci95_low": 0.15003570882017148,
+        "ci95_high": 0.8499642911798285
+       },
+       "llm_score": {
+        "average": 1.0,
+        "stddev": 0.0,
+        "n": 4,
+        "ci95_low": 0.5100999795960008,
+        "ci95_high": 1.0
+       },
+       "prompt_tokens": {
+        "average": 14.5,
+        "stddev": 3.415650255319866,
+        "n": 4,
+        "ci95_low": 11.152662749786531,
+        "ci95_high": 17.847337250213467
+       }
+      }
+     },
+     {
+      "name": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+      "metrics": {
+       "execution_accuracy": {
+        "average": 0.4,
+        "stddev": 0.5477225575051661,
+        "n": 5,
+        "ci95_low": 0.1176182311592533,
+        "ci95_high": 0.769280067791163
+       },
+       "subset_non_empty_execution_accuracy": {
+        "average": 1.0,
+        "stddev": 0.0,
+        "n": 5,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+       }
+      }
+     },
+     {
+      "name": "vllm:model-c-greedy-zero-shot-chatapi",
+      "metrics": {
+       "llm_score": {
+        "average": 1.0,
+        "stddev": 0.0,
+        "n": 2,
+        "ci95_low": 0.34237195288961925,
+        "ci95_high": 1.0
+       }
+      }
+     }
+    ]
+   },
+   "has_full_results": true
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/pipeline-aliases",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "aliases": {
+    "abbb1f6ee1": "vllm:model-c-greedy-zero-shot-chatapi",
+    "6ded59d650": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+    "5f6d8d0471": "wxai:ibm/model-b-agentic-baseline1-3attempts"
+   },
+   "by_pipeline": {
+    "vllm:model-c-greedy-zero-shot-chatapi": "abbb1f6ee1",
+    "wxai:openai/model-a-greedy-zero-shot-chatapi": "6ded59d650",
+    "wxai:ibm/model-b-agentic-baseline1-3attempts": "5f6d8d0471"
+   }
+  }
+ },
+ {
+  "url": "/api/benchmarks/summary_only/summary",
+  "status": 200,
+  "body": {
+   "benchmark_id": "summary_only",
+   "default_sort_metric": "subset_non_empty_execution_accuracy",
+   "pipelines": [
+    {
+     "name": "vllm:model-c-greedy-zero-shot-chatapi",
+     "metrics": {
+      "llm_score": {
+       "average": 1.0,
+       "stddev": 0.0
+      }
+     }
+    },
+    {
+     "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.3333333333333333,
+       "stddev": 0.0
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.6666666666666666,
+       "stddev": 0.0
+      },
+      "llm_score": {
+       "average": 0.5,
+       "stddev": 0.0
+      },
+      "prompt_tokens": {
+       "average": 11.0,
+       "stddev": 0.0
+      }
+     }
+    },
+    {
+     "name": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.3333333333333333,
+       "stddev": 0.0
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.3333333333333333,
+       "stddev": 0.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/benchmarks/summary_only/summary/by-category",
+  "status": 200,
+  "body": {
+   "benchmark_id": "summary_only",
+   "default_sort_metric": "subset_non_empty_execution_accuracy",
+   "overall": [
+    {
+     "name": "vllm:model-c-greedy-zero-shot-chatapi",
+     "metrics": {
+      "llm_score": {
+       "average": 1.0,
+       "stddev": 0.0
+      }
+     }
+    },
+    {
+     "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.3333333333333333,
+       "stddev": 0.0
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.6666666666666666,
+       "stddev": 0.0
+      },
+      "llm_score": {
+       "average": 0.5,
+       "stddev": 0.0
+      },
+      "prompt_tokens": {
+       "average": 11.0,
+       "stddev": 0.0
+      }
+     }
+    },
+    {
+     "name": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 0.3333333333333333,
+       "stddev": 0.0
+      },
+      "subset_non_empty_execution_accuracy": {
+       "average": 0.3333333333333333,
+       "stddev": 0.0
+      }
+     }
+    }
+   ],
+   "categories": {},
+   "has_full_results": false
+  }
+ },
+ {
+  "url": "/api/benchmarks/summary_only/pipeline-aliases",
+  "status": 200,
+  "body": {
+   "benchmark_id": "summary_only",
+   "aliases": {
+    "abbb1f6ee1": "vllm:model-c-greedy-zero-shot-chatapi",
+    "6ded59d650": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+    "5f6d8d0471": "wxai:ibm/model-b-agentic-baseline1-3attempts"
+   },
+   "by_pipeline": {
+    "vllm:model-c-greedy-zero-shot-chatapi": "abbb1f6ee1",
+    "wxai:openai/model-a-greedy-zero-shot-chatapi": "6ded59d650",
+    "wxai:ibm/model-b-agentic-baseline1-3attempts": "5f6d8d0471"
+   }
+  }
+ },
+ {
+  "url": "/api/benchmarks/summary_only/errors",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/summary_only/errors/rec-00",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/summary_only/errors/rec-00/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/summary_only/insights/binary-metric-confusion-by-pipeline?metric_a=llm_score&metric_b=execution_accuracy",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/gated/summary",
+  "status": 200,
+  "body": {
+   "benchmark_id": "gated",
+   "default_sort_metric": "subset_non_empty_execution_accuracy",
+   "pipelines": [
+    {
+     "name": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "metrics": {
+      "execution_accuracy": {
+       "average": 1.0,
+       "stddev": 0.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/benchmarks/gated/summary/by-category",
+  "status": 401,
+  "body": {
+   "sign_in_required": true
+  }
+ },
+ {
+  "url": "/api/benchmarks/gated/pipeline-aliases",
+  "status": 200,
+  "body": {
+   "benchmark_id": "gated",
+   "aliases": {
+    "6ded59d650": "wxai:openai/model-a-greedy-zero-shot-chatapi"
+   },
+   "by_pipeline": {
+    "wxai:openai/model-a-greedy-zero-shot-chatapi": "6ded59d650"
+   }
+  }
+ },
+ {
+  "url": "/api/benchmarks/gated/errors",
+  "status": 401,
+  "body": {
+   "sign_in_required": true
+  }
+ },
+ {
+  "url": "/api/benchmarks/gated/errors/rec-00",
+  "status": 401,
+  "body": {
+   "sign_in_required": true
+  }
+ },
+ {
+  "url": "/api/benchmarks/gated/errors/rec-00/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 401,
+  "body": {
+   "sign_in_required": true
+  }
+ },
+ {
+  "url": "/api/benchmarks/gated/insights/binary-metric-confusion-by-pipeline?metric_a=llm_score&metric_b=execution_accuracy",
+  "status": 401,
+  "body": {
+   "sign_in_required": true
+  }
+ },
+ {
+  "url": "/api/benchmarks/nope/summary",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/nope/summary/by-category",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/nope/pipeline-aliases",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/nope/errors",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/nope/errors/rec-00",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/nope/errors/rec-00/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/nope/insights/binary-metric-confusion-by-pipeline?metric_a=llm_score&metric_b=execution_accuracy",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-00/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-00",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "How many customers are there?",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 0 -- gold"
+   ],
+   "predicted_sql": "SELECT 0",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": 0,
+    "llm_score": 0.5,
+    "llm_explanation": "because 0",
+    "prompt_tokens": 10
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[0]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[0]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 0",
+   "token_usage": {
+    "prompt_tokens": 10,
+    "completion_tokens": 0
+   },
+   "inference_time_ms": 100.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 0.5,
+   "llm_judge_explanation": "because 0",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-00/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-00",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "How many customers are there?",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 0 -- gold"
+   ],
+   "predicted_sql": "SELECT 0 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": false
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[0]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-00/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-00",
+   "pipeline": "vllm:model-c-greedy-zero-shot-chatapi",
+   "question": "How many customers are there?",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 0 -- gold"
+   ],
+   "predicted_sql": null,
+   "evaluation_metrics": {
+    "llm_score": 1.0
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[0]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": null,
+   "predicted_result_row_count": null,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/50%25%20of%20a_b%3F/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "50% of a_b?",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "What share is above 50%?",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 1 -- gold"
+   ],
+   "predicted_sql": "SELECT 1",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": 1,
+    "llm_score": 1.0,
+    "llm_explanation": "because 1",
+    "prompt_tokens": 11
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[1]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 1",
+   "token_usage": {
+    "prompt_tokens": 11,
+    "completion_tokens": 1
+   },
+   "inference_time_ms": 101.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": "because 1",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/50%25%20of%20a_b%3F/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "50% of a_b?",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "What share is above 50%?",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 1 -- gold"
+   ],
+   "predicted_sql": "SELECT 1 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": true
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/50%25%20of%20a_b%3F/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-02/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-02",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "List snake_case columns",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 2 -- a bare string"
+   ],
+   "predicted_sql": "SELECT 2",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": 1,
+    "llm_score": 0.0,
+    "llm_explanation": "because 2",
+    "prompt_tokens": 12
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[2]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[2]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 2",
+   "token_usage": {
+    "prompt_tokens": 12,
+    "completion_tokens": 2
+   },
+   "inference_time_ms": 102.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 0.0,
+   "llm_judge_explanation": "because 2",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-02/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-02",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "List snake_case columns",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 2 -- a bare string"
+   ],
+   "predicted_sql": "SELECT 2 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": false
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[2]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-02/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-03/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-03",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "Welche Straße ist die längste?",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 3 -- gold"
+   ],
+   "predicted_sql": "SELECT 3",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": 0,
+    "llm_score": 1.0,
+    "llm_explanation": "because 3",
+    "prompt_tokens": 13
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0, 1, 2], \"data\": [[1], [1], [1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    3
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[3]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 3",
+   "token_usage": {
+    "prompt_tokens": 13,
+    "completion_tokens": 3
+   },
+   "inference_time_ms": 103.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": "because 3",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-03/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-03",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "Welche Straße ist die längste?",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 3 -- gold"
+   ],
+   "predicted_sql": "SELECT 3 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": true
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0, 1, 2], \"data\": [[1], [1], [1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    3
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-03/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-03",
+   "pipeline": "vllm:model-c-greedy-zero-shot-chatapi",
+   "question": "Welche Straße ist die längste?",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 3 -- gold"
+   ],
+   "predicted_sql": null,
+   "evaluation_metrics": {
+    "llm_score": 1.0
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0, 1, 2], \"data\": [[1], [1], [1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    3
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": null,
+   "predicted_result_row_count": null,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-04/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-04",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "HOW MANY ORDERS?",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 4 -- gold"
+   ],
+   "predicted_sql": "SELECT 4",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": 1,
+    "llm_score": 0.5,
+    "llm_explanation": "because 4",
+    "prompt_tokens": 14
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[4]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[4]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 4",
+   "token_usage": {
+    "prompt_tokens": 14,
+    "completion_tokens": 4
+   },
+   "inference_time_ms": 104.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 0.5,
+   "llm_judge_explanation": "because 4",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-04/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-04/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-05/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-05",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "Asked as an utterance",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 5 -- gold"
+   ],
+   "predicted_sql": "SELECT 5",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": 1,
+    "llm_score": 1.0,
+    "llm_explanation": "because 5",
+    "prompt_tokens": 15
+   },
+   "ground_truth_results": [],
+   "ground_truth_result_row_counts": [],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[5]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 5",
+   "token_usage": {
+    "prompt_tokens": 15,
+    "completion_tokens": 5
+   },
+   "inference_time_ms": 105.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": "because 5",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-05/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-05",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "Asked as an utterance",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 5 -- gold"
+   ],
+   "predicted_sql": "SELECT 5 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": true
+   },
+   "ground_truth_results": [],
+   "ground_truth_result_row_counts": [],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-05/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-06/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-06",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "Orders per customer",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 6 -- gold"
+   ],
+   "predicted_sql": "SELECT 6",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": 0,
+    "llm_score": 0.0,
+    "llm_explanation": "because 6",
+    "prompt_tokens": 16
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[6]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "not json",
+   "predicted_result_row_count": null,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 6",
+   "token_usage": {
+    "prompt_tokens": 16,
+    "completion_tokens": 6
+   },
+   "inference_time_ms": 106.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 0.0,
+   "llm_judge_explanation": "because 6",
+   "sql_execution_error": "no such column: x",
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-06/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-06",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "Orders per customer",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 6 -- gold"
+   ],
+   "predicted_sql": "SELECT 6 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": false
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[6]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-06/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-06",
+   "pipeline": "vllm:model-c-greedy-zero-shot-chatapi",
+   "question": "Orders per customer",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 6 -- gold"
+   ],
+   "predicted_sql": null,
+   "evaluation_metrics": {
+    "llm_score": 1.0
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[6]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": null,
+   "predicted_result_row_count": null,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-07/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-07",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "Backslash \\ in a question",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 7 -- gold"
+   ],
+   "predicted_sql": null,
+   "evaluation_metrics": {},
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[7]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": null,
+   "predicted_result_row_count": null,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": "timed out"
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-07/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-07",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "Backslash \\ in a question",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 7 -- gold"
+   ],
+   "predicted_sql": "SELECT 7 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": true
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[7]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-07/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-08/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-08",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "Count the orders",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 8 -- gold"
+   ],
+   "predicted_sql": "SELECT 8",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": 1,
+    "llm_score": 0.5,
+    "llm_explanation": "because 8",
+    "prompt_tokens": 18
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[8]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[8]]}",
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 8",
+   "token_usage": {
+    "prompt_tokens": 18,
+    "completion_tokens": 8
+   },
+   "inference_time_ms": 108.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 0.5,
+   "llm_judge_explanation": "because 8",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-08/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-08",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "Count the orders",
+   "db_id": null,
+   "ground_truth_sql": [
+    "SELECT 8 -- gold"
+   ],
+   "predicted_sql": "SELECT 8 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": false
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[8]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    1
+   ],
+   "ground_truth_results_truncated": false,
+   "predicted_result": {
+    "columns": [
+     "n"
+    ],
+    "index": [
+     0
+    ],
+    "data": [
+     [
+      1
+     ]
+    ]
+   },
+   "predicted_result_row_count": 1,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-08/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-09/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-09",
+   "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "question": "Largest result",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 9 -- gold"
+   ],
+   "predicted_sql": "SELECT 9",
+   "evaluation_metrics": {
+    "execution_accuracy": 1,
+    "subset_non_empty_execution_accuracy": 0,
+    "llm_score": 1.0,
+    "llm_explanation": "because 9",
+    "prompt_tokens": 19
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199], \"data\": [[1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1]]}",
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    205,
+    1
+   ],
+   "ground_truth_results_truncated": true,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199], \"data\": [[1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1]]}",
+   "predicted_result_row_count": 300,
+   "predicted_result_truncated": true,
+   "preview_row_limit": 200,
+   "prompt": "Schema... question 9",
+   "token_usage": {
+    "prompt_tokens": 19,
+    "completion_tokens": 9
+   },
+   "inference_time_ms": 109.5,
+   "execution_time_ms": 1.25,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": "because 9",
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-09/detail?pipeline=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "record_id": "rec-09",
+   "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "question": "Largest result",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 9 -- gold"
+   ],
+   "predicted_sql": "SELECT 9 -- b",
+   "evaluation_metrics": {
+    "execution_accuracy": 0,
+    "subset_non_empty_execution_accuracy": true
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199], \"data\": [[1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1]]}",
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    205,
+    1
+   ],
+   "ground_truth_results_truncated": true,
+   "predicted_result": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+   "predicted_result_row_count": 2,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": null,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-09/detail?pipeline=vllm%3Amodel-c-greedy-zero-shot-chatapi",
+  "status": 200,
+  "body": {
+   "record_id": "rec-09",
+   "pipeline": "vllm:model-c-greedy-zero-shot-chatapi",
+   "question": "Largest result",
+   "db_id": "shop",
+   "ground_truth_sql": [
+    "SELECT 9 -- gold"
+   ],
+   "predicted_sql": null,
+   "evaluation_metrics": {
+    "llm_score": 1.0
+   },
+   "ground_truth_results": [
+    "{\"columns\": [\"n\"], \"index\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199], \"data\": [[1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1]]}",
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[1]]}"
+   ],
+   "ground_truth_result_row_counts": [
+    205,
+    1
+   ],
+   "ground_truth_results_truncated": true,
+   "predicted_result": null,
+   "predicted_result_row_count": null,
+   "predicted_result_truncated": false,
+   "preview_row_limit": 200,
+   "prompt": null,
+   "token_usage": null,
+   "inference_time_ms": null,
+   "execution_time_ms": null,
+   "llm_judge_score": 1.0,
+   "llm_judge_explanation": null,
+   "sql_execution_error": null,
+   "inference_error": null
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-00",
+  "status": 200,
+  "body": {
+   "id": "rec-00",
+   "question": "How many customers are there?",
+   "db_id": null,
+   "sql": [
+    "SELECT 0 -- gold"
+   ],
+   "gt_df": [
+    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[0]]}"
+   ],
+   "meta": {
+    "categories": [
+     "simple"
+    ]
+   },
+   "predictions": {
+    "vllm:model-c-greedy-zero-shot-chatapi": {
+     "evaluation": {
+      "llm_score": 1.0
+     }
+    },
+    "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+     "predicted_sql": "SELECT 0",
+     "prompt": "Schema... question 0",
+     "predicted_df": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[0]]}",
+     "model_name": "wxai:openai/model-a",
+     "token_usage": {
+      "prompt_tokens": 10,
+      "completion_tokens": 0
+     },
+     "inference_time_ms": 100.5,
+     "execution_time_ms": 1.25,
+     "agent_trace": [
+      {
+       "step": 1,
+       "thought": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ],
+     "evaluation": {
+      "execution_accuracy": 0,
+      "subset_non_empty_execution_accuracy": 0,
+      "llm_score": 0.5,
+      "llm_explanation": "because 0",
+      "prompt_tokens": 10
+     }
+    },
+    "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+     "predicted_sql": "SELECT 0 -- b",
+     "predicted_df": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+     "evaluation": {
+      "execution_accuracy": 0,
+      "subset_non_empty_execution_accuracy": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/missing",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/missing/detail?pipeline=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 404,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-00/detail",
+  "status": 422,
+  "body": {}
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/binary-metric-confusion-by-pipeline?metric_a=llm_score&metric_b=execution_accuracy",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "metric_a": "llm_score",
+   "metric_b": "execution_accuracy",
+   "per_pipeline": [
+    {
+     "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "counts": {
+      "a0b0": 5,
+      "a0b1": 0,
+      "a1b0": 0,
+      "a1b1": 4
+     },
+     "n_valid": 9,
+     "rates": {
+      "a0b0": 0.5555555555555556,
+      "a0b1": 0.0,
+      "a1b0": 0.0,
+      "a1b1": 0.4444444444444444
+     },
+     "agreement_rate": 1.0,
+     "disagreement_rate": 0.0
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/binary-metric-confusion-by-pipeline?metric_a=execution_accuracy&metric_b=subset_non_empty_execution_accuracy",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "metric_a": "execution_accuracy",
+   "metric_b": "subset_non_empty_execution_accuracy",
+   "per_pipeline": [
+    {
+     "pipeline": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+     "counts": {
+      "a0b0": 2,
+      "a0b1": 3,
+      "a1b0": 2,
+      "a1b1": 2
+     },
+     "n_valid": 9,
+     "rates": {
+      "a0b0": 0.2222222222222222,
+      "a0b1": 0.3333333333333333,
+      "a1b0": 0.2222222222222222,
+      "a1b1": 0.2222222222222222
+     },
+     "agreement_rate": 0.4444444444444444,
+     "disagreement_rate": 0.5555555555555556
+    },
+    {
+     "pipeline": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+     "counts": {
+      "a0b0": 2,
+      "a0b1": 3,
+      "a1b0": 2,
+      "a1b1": 2
+     },
+     "n_valid": 9,
+     "rates": {
+      "a0b0": 0.2222222222222222,
+      "a0b1": 0.3333333333333333,
+      "a1b0": 0.2222222222222222,
+      "a1b1": 0.2222222222222222
+     },
+     "agreement_rate": 0.4444444444444444,
+     "disagreement_rate": 0.5555555555555556
+    }
+   ]
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/binary-metric-confusion-by-pipeline?metric_a=execution_accuracy&metric_b=unknown",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "metric_a": "execution_accuracy",
+   "metric_b": "unknown",
+   "per_pipeline": []
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/cross-pipeline-binary-metric-confusion?pipeline_left=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline_right=wxai%3Aibm%2Fmodel-b-agentic-baseline1-3attempts",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "left_id": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "right_id": "wxai:ibm/model-b-agentic-baseline1-3attempts",
+   "metric_left": "execution_accuracy",
+   "metric_right": "execution_accuracy",
+   "n_valid": 8,
+   "counts": {
+    "left0right0": 2,
+    "left0right1": 2,
+    "left1right0": 3,
+    "left1right1": 1
+   },
+   "rates": {
+    "left0right0": 0.25,
+    "left0right1": 0.25,
+    "left1right0": 0.375,
+    "left1right1": 0.125
+   },
+   "agreement_rate": 0.375,
+   "disagreement_rate": 0.625
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/cross-pipeline-binary-metric-confusion?pipeline_left=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline_right=vllm%3Amodel-c-greedy-zero-shot-chatapi&metric_left=execution_accuracy&metric_right=llm_score",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "left_id": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "right_id": "vllm:model-c-greedy-zero-shot-chatapi",
+   "metric_left": "execution_accuracy",
+   "metric_right": "llm_score",
+   "n_valid": 4,
+   "counts": {
+    "left0right0": 0,
+    "left0right1": 2,
+    "left1right0": 0,
+    "left1right1": 2
+   },
+   "rates": {
+    "left0right0": 0.0,
+    "left0right1": 0.5,
+    "left1right0": 0.0,
+    "left1right1": 0.5
+   },
+   "agreement_rate": 0.5,
+   "disagreement_rate": 0.5
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/cross-pipeline-binary-metric-confusion?pipeline_left=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi&pipeline_right=unknown",
+  "status": 200,
+  "body": {
+   "benchmark_id": "demo",
+   "left_id": "wxai:openai/model-a-greedy-zero-shot-chatapi",
+   "right_id": "unknown",
+   "metric_left": "execution_accuracy",
+   "metric_right": "execution_accuracy",
+   "n_valid": 0,
+   "counts": {
+    "left0right0": 0,
+    "left0right1": 0,
+    "left1right0": 0,
+    "left1right1": 0
+   },
+   "rates": {
+    "left0right0": 0.0,
+    "left0right1": 0.0,
+    "left1right0": 0.0,
+    "left1right1": 0.0
+   },
+   "agreement_rate": 0.0,
+   "disagreement_rate": 0.0
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/insights/cross-pipeline-binary-metric-confusion?pipeline_left=wxai%3Aopenai%2Fmodel-a-greedy-zero-shot-chatapi",
+  "status": 422,
+  "body": {}
+ }
+]
