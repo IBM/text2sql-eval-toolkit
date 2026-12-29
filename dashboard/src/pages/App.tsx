@@ -56,6 +56,9 @@ const RunEvaluationView = lazy(() =>
     default: m.RunEvaluationView,
   })),
 );
+const RunsLocally = lazy(() =>
+  import("../views/RunsLocally").then((m) => ({ default: m.RunsLocally })),
+);
 const ToolkitInsightsView = lazy(() =>
   import("../views/ToolkitInsightsView").then((m) => ({
     default: m.ToolkitInsightsView,
@@ -87,6 +90,7 @@ import { BenchmarkViewTabs } from "../views/BenchmarkViewTabs";
 import { BenchmarkSelect, NoBenchmarkYet } from "../views/BenchmarkSelect";
 import { fetchSession } from "../lib/session";
 import { SignInRequiredError } from "../lib/api";
+import { REPOSITORY_URL, STATIC_SITE } from "../lib/site";
 import { SignInRequired } from "../views/SignInRequired";
 import { REFERENCE_URL, fetchDocs, type DocInfo } from "../services/docs";
 import {
@@ -613,6 +617,14 @@ export const App: React.FC = () => {
     [navigate],
   );
 
+  /** Like `goto`, for an address that stands in for the one just opened. */
+  const redirect = useCallback(
+    (path: string) => {
+      navigate(path, { replace: true });
+    },
+    [navigate],
+  );
+
   /**
    * The analysis views, for the home page's second band of tiles.
    *
@@ -648,15 +660,21 @@ export const App: React.FC = () => {
       {
         title: "LLM Judge",
         summary:
-          "The judge's model, generation parameters and prompt, as editable YAML.",
+          STATIC_SITE
+            ? "The judge's model, generation parameters and prompt, as YAML."
+            : "The judge's model, generation parameters and prompt, as editable YAML.",
         href: routes.llmJudge(),
       },
-      {
-        title: "Eval Playground",
-        summary:
-          "Load a record, edit the SQL, run it, and evaluate the result — optionally asking the judge.",
-        href: routes.run(),
-      },
+      ...(STATIC_SITE
+        ? []
+        : [
+            {
+              title: "Eval Playground",
+              summary:
+                "Load a record, edit the SQL, run it, and evaluate the result — optionally asking the judge.",
+              href: routes.run(),
+            },
+          ]),
     ],
     [],
   );
@@ -723,7 +741,7 @@ export const App: React.FC = () => {
       return (
         <div style={{ maxWidth: "760px", margin: "0 auto", padding: "1rem" }}>
           <NotFound
-            message={`This server has no benchmark called "${analysisBenchmark}". It may be from a deployment with a different results snapshot.`}
+            message={`There is no benchmark called "${analysisBenchmark}" here. It may be from a deployment with a different results snapshot.`}
           />
           <Button
             kind="tertiary"
@@ -760,7 +778,7 @@ export const App: React.FC = () => {
     if (unknownAlias) {
       return (
         <div style={{ maxWidth: "760px", margin: "0 auto", padding: "1rem" }}>
-          <NotFound message="That short link does not name a pipeline this server has. It may be from a different results snapshot." />
+          <NotFound message="That short link does not name a pipeline that is here. It may be from a different results snapshot." />
           <Button
             kind="tertiary"
             size="sm"
@@ -775,7 +793,9 @@ export const App: React.FC = () => {
       return <DataTableSkeleton role="progressbar" />;
     }
 
-    if (match.notFound) {
+    // Accounts and keys belong to a server; the static site has none.
+    const needsServer = activeView === "users" || activeView === "myKeys";
+    if (match.notFound || (STATIC_SITE && needsServer)) {
       return (
         <div style={{ maxWidth: "760px", margin: "0 auto", padding: "1rem" }}>
           <NotFound message={`No such page: ${location.pathname}`} />
@@ -1022,16 +1042,22 @@ export const App: React.FC = () => {
                 color: "var(--cds-text-secondary)",
               }}
             >
-              Every benchmark with results on this deployment.
+              {STATIC_SITE
+                ? "Every benchmark with published results."
+                : "Every benchmark with results on this deployment."}
             </p>
           </div>
           <BenchmarkTiles
             items={benchmarks}
             onSelect={(benchmarkId) => navigate(routes.benchmark(benchmarkId))}
-            onEdit={(benchmarkId) => {
-              void openEditBenchmarkModal(benchmarkId);
-            }}
-            onAddNew={openCreateBenchmarkModal}
+            onEdit={
+              STATIC_SITE
+                ? undefined
+                : (benchmarkId) => {
+                    void openEditBenchmarkModal(benchmarkId);
+                  }
+            }
+            onAddNew={STATIC_SITE ? undefined : openCreateBenchmarkModal}
           />
         </div>
       );
@@ -1049,6 +1075,17 @@ export const App: React.FC = () => {
       // `configName` is the route's "which named thing" slot; here it is the
       // document stem, and null means /docs -- the embedded API reference.
       return <DocsView name={match.configName} onNavigate={goto} />;
+    }
+
+    if (STATIC_SITE && activeView === "runEvaluation") {
+      return (
+        <RunsLocally
+          benchmarkId={match.benchmarkId}
+          recordId={match.recordId}
+          pipeline={urlFilters.pipeline ?? null}
+          onRedirect={redirect}
+        />
+      );
     }
 
     if (activeView === "runEvaluation") {
@@ -1322,9 +1359,11 @@ export const App: React.FC = () => {
                   Users
                 </NavLink>
               )}
-              <NavLink href={routes.run()} onNavigate={goto}>
-                Eval Playground
-              </NavLink>
+              {!STATIC_SITE && (
+                <NavLink href={routes.run()} onNavigate={goto}>
+                  Eval Playground
+                </NavLink>
+              )}
               {/* Its own section, immediately below the rest rather than at the
                   foot of the rail: everything above acts on the results loaded
                   here, and this one is reading material. A divider says that;
@@ -1381,9 +1420,11 @@ export const App: React.FC = () => {
                   gap: "0.75rem",
                 }}
               >
-                <FetchResultsBanner
-                  onResultsFetched={() => void loadBenchmarks()}
-                />
+                {!STATIC_SITE && (
+                  <FetchResultsBanner
+                    onResultsFetched={() => void loadBenchmarks()}
+                  />
+                )}
                 {feedback ? (
                   <InlineNotification
                     kind={feedback.kind}
@@ -1412,7 +1453,7 @@ export const App: React.FC = () => {
                 }}
               >
                 <a
-                  href="https://github.com/IBM/text2sql-eval-toolkit"
+                  href={REPOSITORY_URL}
                   target="_blank"
                   rel="noreferrer"
                   style={{

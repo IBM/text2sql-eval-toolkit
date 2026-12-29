@@ -1,7 +1,7 @@
 import React from "react";
 import { Tag } from "@carbon/react";
 import type { BenchmarkSummary } from "../types/benchmark";
-import { apiUrl } from "../lib/api";
+import { STATIC_SITE, benchmarkLogoUrl } from "../lib/site";
 
 interface Props {
   items: BenchmarkSummary[];
@@ -28,15 +28,6 @@ export const BenchmarkTiles: React.FC<Props> = ({
   onEdit,
   onAddNew,
 }) => {
-  const defaultLogoSrc = apiUrl("/api/static/benchmarks/logos/generic.png");
-
-  const getLogoSrc = (logoFilename?: string | null): string => {
-    if (!logoFilename) return defaultLogoSrc;
-    return apiUrl(
-      `/api/static/benchmarks/logos/${encodeURIComponent(logoFilename)}`,
-    );
-  };
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <div
@@ -122,7 +113,7 @@ export const BenchmarkTiles: React.FC<Props> = ({
             </div>
 
             <img
-              src={getLogoSrc(item.logo)}
+              src={benchmarkLogoUrl(item.logo || "generic.png")}
               alt={`${item.name || item.benchmark_id} logo`}
               style={{
                 width: "82px",
@@ -147,9 +138,13 @@ export const BenchmarkTiles: React.FC<Props> = ({
               {item.requires_sign_in && (
                 <Tag
                   type="warm-gray"
-                  title="Overall scores are public. Its questions, SQL and per-record results are visible only to signed-in users, and none of its pages are indexed by search engines."
+                  title={
+                    STATIC_SITE
+                      ? "Its questions, SQL and per-record results are not published."
+                      : "Overall scores are public. Its questions, SQL and per-record results are visible only to signed-in users, and none of its pages are indexed by search engines."
+                  }
                 >
-                  Details need sign-in
+                  {STATIC_SITE ? "Overall scores only" : "Details need sign-in"}
                 </Tag>
               )}
             </div>

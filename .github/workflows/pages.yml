@@ -1,0 +1,142 @@
+#
+# Copyright IBM Corp. 2025 - 2026
+# SPDX-License-Identifier: Apache-2.0
+#
+# Publishes the dashboard as a static site on GitHub Pages:
+# https://ibm.github.io/text2sql-eval-toolkit/
+#
+# There is no server to look after. This downloads the published results, turns
+# them into files with `text2sql-eval-toolkit site export`, and deploys those
+# with a static build of the frontend. See docs/dashboard/static-site.md.
+#
+# Needs one repository setting, once: Settings > Pages > Source: GitHub Actions.
+
+name: Publish the dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "dashboard/**"
+      - "data/benchmarks.json"
+      - "data/benchmarks/logos/**"
+      - "docs/notes/**"
+      - "src/text2sql_eval_toolkit/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, and let a running deploy finish: cancelling one half way leaves
+# it to the next to sort out.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # The results the site shows, as a tag of the Hugging Face dataset. Changing
+  # this line is how new results are published.
+  RESULTS_REVISION: v1.6.0
+
+jobs:
+  build:
+    name: Build
+    # A fork has no Pages site to publish to.
+    if: github.repository == 'IBM/text2sql-eval-toolkit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      exported_at: ${{ steps.export.outputs.exported_at }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Install the toolkit
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dashboard]"
+      - name: Build the frontend
+        working-directory: dashboard
+        run: |
+          npm ci
+          npm run build:static
+      - name: Download the results
+        # Not `results fetch`, which also brings the raw predictions: another
+        # gigabyte that the evaluation files already contain.
+        #
+        # Into a new directory, not data/. When the Hub does not answer,
+        # snapshot_download returns a directory that already has files in it as
+        # if it had succeeded, and data/ has some from git.
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import snapshot_download
+
+          snapshot_download(
+              "text2sql-eval-toolkit/text2sql-eval-results",
+              repo_type="dataset",
+              revision=os.environ["RESULTS_REVISION"],
+              local_dir="snapshot",
+              allow_patterns=[
+                  "results/*-predictions_eval.json",
+                  "results/*-predictions_eval_summary.json",
+              ],
+          )
+          PY
+          mkdir -p snapshot/benchmarks
+          cp data/benchmarks.json snapshot/
+          cp -R data/benchmarks/logos snapshot/benchmarks/
+      - name: Export the site
+        # --require-records: a snapshot with something missing fails here, and
+        # the site that is up stays up.
+        id: export
+        run: |
+          text2sql-eval-toolkit site export \
+            --data-root snapshot \
+            --shell dashboard/dist-static \
+            --revision "$RESULTS_REVISION" \
+            --require-records \
+            --out _site
+          echo "exported_at=$(jq -r .exported_at _site/data/site.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: The new site is the one being served
+        # Compared with what was built: the previous site answers too. The query
+        # string keeps a cached copy from answering.
+        run: |
+          for attempt in $(seq 12); do
+            live=$(curl -fsS "${PAGE_URL%/}/data/site.json?run=$GITHUB_RUN_ID-$attempt" \
+              | jq -r .exported_at) || live=""
+            echo "attempt $attempt: serving '${live}', built '${EXPORTED_AT}'"
+            [ "$live" = "$EXPORTED_AT" ] && exit 0
+            sleep 10
+          done
+          echo "::error::the published site is not the one this run built"
+          exit 1
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPORTED_AT: ${{ needs.build.outputs.exported_at }}

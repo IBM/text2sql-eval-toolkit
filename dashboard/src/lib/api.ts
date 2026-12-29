@@ -1,3 +1,22 @@
+import { STATIC_SITE } from "./site";
+import { staticResponse } from "./staticApi";
+
+/**
+ * Every request for data goes through here rather than calling `fetch`.
+ *
+ * On the static site there is no server to ask, so the answer is worked out
+ * from exported files instead. In the normal build this is `fetch` and nothing
+ * else: the condition is a build-time constant, so the other branch and the
+ * module behind it are dropped.
+ */
+export function request(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  if (STATIC_SITE) return staticResponse(String(input), init);
+  return fetch(input, init);
+}
+
 /**
  * Resolves API paths for fetch(). With `text2sql-eval-dashboard`, the UI and
  * `/api/*` are served from the same origin. Under Vite dev, `/api` is proxied
@@ -47,7 +66,7 @@ export async function apiFetch(
   input: RequestInfo | URL,
   init?: RequestInit
 ): Promise<Response> {
-  const res = await fetch(input, init);
+  const res = await request(input, init);
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {

@@ -23,16 +23,25 @@ Usage::
 
 from __future__ import annotations
 
+import base64
 import json
 import sys
 from pathlib import Path
 
 BENCHMARK = "e2e_demo"
+#: Publishes its overall scores and nothing else, as Beaver does.
+GATED_BENCHMARK = "e2e_gated"
 PIPELINES = [
     "wxai:openai/gpt-oss-120b-greedy-zero-shot-chatapi",
     "wxai:ibm/granite-4-h-small-agentic-baseline1-3attempts",
 ]
 RECORD_COUNT = 60
+
+#: The logo tiles fall back to: one transparent pixel.
+GENERIC_LOGO = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9"
+    "awAAAABJRU5ErkJggg=="
+)
 
 
 def _dataframe(rows: list[list[object]], columns: list[str]) -> str:
@@ -101,7 +110,8 @@ def build(root: Path) -> None:
     results = root / "results"
     benchmarks = root / "benchmarks"
     results.mkdir(parents=True, exist_ok=True)
-    benchmarks.mkdir(parents=True, exist_ok=True)
+    (benchmarks / "logos").mkdir(parents=True, exist_ok=True)
+    (benchmarks / "logos" / "generic.png").write_bytes(GENERIC_LOGO)
 
     records = _records()
 
@@ -122,26 +132,30 @@ def build(root: Path) -> None:
     )
     (benchmarks / f"{BENCHMARK}-schema.json").write_text("{}", encoding="utf-8")
 
-    (root / "benchmarks.json").write_text(
-        json.dumps(
-            {
-                BENCHMARK: {
-                    "name": BENCHMARK,
-                    "description": "Synthetic fixture for the end-to-end tests.",
-                    "data": f"benchmarks/{BENCHMARK}.json",
-                    "schema": f"benchmarks/{BENCHMARK}-schema.json",
-                    "predictions": f"results/{BENCHMARK}-predictions.json",
-                    "db_engine": {
-                        "db_type": "sqlite",
-                        "db_folder": "benchmarks/dbs/none",
-                        "schema_name": "",
-                        "connection_string_env_var": "",
-                    },
-                }
+    (results / f"{GATED_BENCHMARK}-predictions_eval_summary.json").write_text(
+        json.dumps(_summary(records)), encoding="utf-8"
+    )
+
+    registry = {
+        name: {
+            "name": name,
+            "description": "Synthetic fixture for the end-to-end tests.",
+            "data": f"benchmarks/{name}.json",
+            "schema": f"benchmarks/{name}-schema.json",
+            "predictions": f"results/{name}-predictions.json",
+            "db_engine": {
+                "db_type": "sqlite",
+                "db_folder": "benchmarks/dbs/none",
+                "schema_name": "",
+                "connection_string_env_var": "",
             },
-            indent=2,
-        ),
-        encoding="utf-8",
+        }
+        for name in (BENCHMARK, GATED_BENCHMARK)
+    }
+    registry[GATED_BENCHMARK]["requires_sign_in"] = True
+    registry[GATED_BENCHMARK]["num_records"] = RECORD_COUNT
+    (root / "benchmarks.json").write_text(
+        json.dumps(registry, indent=2), encoding="utf-8"
     )
     print(
         f"E2E fixture written to {root} ({len(records)} records, {len(PIPELINES)} pipelines)"

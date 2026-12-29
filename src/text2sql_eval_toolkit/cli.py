@@ -14,6 +14,7 @@ results list    Print the available results manifest as a table.
 results clear   Remove previously downloaded results.
 index build     Build the query index used by the dashboard.
 index status    Show whether each benchmark's index is current.
+site export     Write the dashboard as static files, to host without a server.
 """
 
 import argparse
@@ -213,6 +214,51 @@ def _cmd_index_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_site_export(args: argparse.Namespace) -> int:
+    import os
+
+    if args.data_root:
+        # The dashboard's own code resolves the data root, and from here.
+        os.environ["TEXT2SQL_DATA_ROOT"] = str(
+            Path(args.data_root).expanduser().resolve()
+        )
+    try:
+        from text2sql_eval_toolkit.ui.site_export import SiteExportError, export_site
+    except ImportError as exc:
+        print(
+            f"Error: the site export needs the dashboard extra ({exc}). Install it "
+            'with: pip install "text2sql-eval-toolkit[dashboard]"',
+            file=sys.stderr,
+        )
+        return 1
+
+    try:
+        result = export_site(
+            Path(args.out),
+            shell_dir=Path(args.shell) if args.shell else None,
+            revision=args.revision,
+            benchmarks=_normalise_list(args.benchmarks),
+            jobs=args.jobs or os.cpu_count() or 1,
+            require_records=args.require_records,
+        )
+    except SiteExportError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    for benchmark_id in result.benchmarks:
+        note = ""
+        if benchmark_id in result.restricted:
+            note = "overall scores only (requires sign-in)"
+        elif benchmark_id in result.summary_only:
+            note = "summary only (no per-record results found)"
+        print(f"{benchmark_id:35}{note}".rstrip())
+    print(
+        f"\n{result.files} files, {result.total_bytes / 1e6:.1f} MB, "
+        f"written to {result.out_dir}"
+    )
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # Argument parser
 # ---------------------------------------------------------------------------
@@ -341,6 +387,62 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     status_p.add_argument("--data-root", default=None, metavar="PATH")
 
+    # ── site ─────────────────────────────────────────────────────────────────
+    site_parser = sub.add_parser(
+        "site",
+        help="Publish the dashboard as a static site.",
+    )
+    site_sub = site_parser.add_subparsers(dest="site_command", metavar="ACTION")
+
+    export_p = site_sub.add_parser(
+        "export",
+        help="Write the dashboard's data, and optionally its UI, as static files.",
+    )
+    export_p.add_argument(
+        "--out",
+        default="_site",
+        metavar="PATH",
+        help="Output directory (default: _site). An earlier export is replaced.",
+    )
+    export_p.add_argument(
+        "--shell",
+        default=None,
+        metavar="PATH",
+        help=(
+            "A static frontend build to include (dashboard/dist-static, from "
+            "`npm run build:static`). Omit to write the data alone."
+        ),
+    )
+    export_p.add_argument(
+        "--revision",
+        default=None,
+        metavar="REVISION",
+        help="Results snapshot the data came from, shown on every page.",
+    )
+    export_p.add_argument(
+        "--benchmarks",
+        action="append",
+        default=[],
+        metavar="BENCHMARK",
+        help="Benchmark(s) to include (repeated or comma-separated). Omit for all.",
+    )
+    export_p.add_argument(
+        "--jobs",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Benchmarks to export at once (default: one per CPU).",
+    )
+    export_p.add_argument(
+        "--require-records",
+        action="store_true",
+        help=(
+            "Fail if any benchmark's results are missing or incomplete, instead "
+            "of exporting what is there. Use it when publishing."
+        ),
+    )
+    export_p.add_argument("--data-root", default=None, metavar="PATH")
+
     return parser
 
 
@@ -361,6 +463,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         else:
             parser.parse_args(["index", "--help"])
             sys.exit(1)
+
+    if args.command == "site":
+        if args.site_command == "export":
+            sys.exit(_cmd_site_export(args))
+        parser.parse_args(["site", "--help"])
+        sys.exit(1)
 
     if args.command == "results":
         if args.results_command == "fetch":

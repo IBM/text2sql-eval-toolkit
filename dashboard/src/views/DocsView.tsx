@@ -10,6 +10,7 @@ import {
 import { renderMarkdown } from "../lib/markdown";
 import { ZOOM_ATTRIBUTE, enhance } from "../lib/richContent";
 import { routes } from "../lib/routes";
+import { withBase, withoutBase } from "../lib/site";
 import { LinkTile, TileGrid } from "./LinkTile";
 import "./DocsView.css";
 
@@ -197,7 +198,7 @@ const DocumentPage: React.FC<{
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <a
         className="t2s-doc-back"
-        href={routes.docs()}
+        href={withBase(routes.docs())}
         onClick={(event) => {
           if (
             event.defaultPrevented ||
@@ -272,7 +273,7 @@ const DocumentPage: React.FC<{
             // another site.
             if (!href.startsWith("/")) return;
             event.preventDefault();
-            onNavigate(href);
+            onNavigate(withoutBase(href));
           }}
           // Sanitised in `lib/markdown.ts`, which is the only place that renders
           // Markdown -- see that module for why the sanitising is not skipped

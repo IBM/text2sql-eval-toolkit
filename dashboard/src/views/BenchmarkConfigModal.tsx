@@ -9,7 +9,7 @@ import {
   TextInput,
 } from "@carbon/react";
 import type { BenchmarkConfigInput } from "../types/benchmark";
-import { apiUrl } from "../lib/api";
+import { benchmarkLogoUrl } from "../lib/site";
 
 type Mode = "create" | "edit";
 
@@ -94,7 +94,7 @@ export const BenchmarkConfigModal: React.FC<Props> = ({
       return URL.createObjectURL(selectedLogoFile);
     }
     if (!draftConfig.logo) return "";
-    return apiUrl(`/api/static/benchmarks/logos/${encodeURIComponent(draftConfig.logo)}`);
+    return benchmarkLogoUrl(draftConfig.logo);
   }, [draftConfig.logo, selectedLogoFile]);
 
   useEffect(() => {

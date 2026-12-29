@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 
 import { parseLocation } from "../lib/routes";
 import { shortenUrl, usePipelineAliases } from "../lib/pipelineAlias";
+import { withBase } from "../lib/site";
 
 /**
  * Copies a shortened link to the current view.
@@ -64,7 +65,9 @@ export const CopyShortLinkButton: React.FC = () => {
   }, [state]);
 
   const copy = useCallback(async () => {
-    const url = window.location.origin + location.pathname + location.search;
+    // The router's pathname leaves out the path the app lives under.
+    const url =
+      window.location.origin + withBase(location.pathname) + location.search;
     try {
       await copyText(shortenUrl(url, table));
       setState("copied");

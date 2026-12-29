@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:static": "vite build --mode static",
     "watch-build": "vite build --watch",
     "preview": "vite preview",
     "lint": "eslint src --ext ts,tsx --max-warnings=0",

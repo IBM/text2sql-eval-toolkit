@@ -4,7 +4,7 @@ Two console scripts are installed with the package.
 
 ## `text2sql-eval-toolkit`
 
-Manages pre-computed results and the dashboard's query index.
+Manages pre-computed results, the dashboard's query index, and the static site.
 
 ### `results`
 
@@ -37,6 +37,15 @@ than merely slow.
 
 The dashboard builds indices on demand, so this is mostly for provisioning a
 deployment ahead of the first visitor.
+
+### `site`
+
+```bash
+text2sql-eval-toolkit site export --shell dashboard/dist-static --out _site
+```
+
+Writes the dashboard and the local results as plain files, for a host such as
+GitHub Pages. See [the public site](../dashboard/static-site.md).
 
 ## `text2sql-eval-dashboard`
 

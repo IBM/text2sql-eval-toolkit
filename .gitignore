@@ -247,6 +247,12 @@ dashboard/playwright-report/
 dashboard/blob-report/
 dashboard/.playwright/
 .e2e-data/
+.e2e-data-site/
+
+# The static site: its frontend build and the default export directory. Only
+# dashboard/dist, the build the server uses, is committed.
+dashboard/dist-static/
+/_site/
 
 # Build output: setup.py copies dashboard/dist here when building a wheel.
 # The committed copy of the frontend is dashboard/dist, not this one.

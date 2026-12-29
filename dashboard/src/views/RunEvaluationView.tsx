@@ -22,7 +22,7 @@ import {
   TextInput,
 } from "@carbon/react";
 import type { BenchmarkSummary } from "../types/benchmark";
-import { apiUrl } from "../lib/api";
+import { apiUrl, request } from "../lib/api";
 import { type ExportableRecord } from "../lib/playgroundExport";
 import { ExportMenu } from "./ExportMenu";
 import { JudgePlayground, type JudgeResult } from "./JudgePlayground";
@@ -408,7 +408,7 @@ export const RunEvaluationView: React.FC<Props> = ({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(apiUrl("/api/evaluation-metric-definitions"));
+        const res = await request(apiUrl("/api/evaluation-metric-definitions"));
         if (!res.ok) return;
         const json: MetricDefinitionsResponse = await res.json();
         if (!cancelled) {
@@ -428,7 +428,7 @@ export const RunEvaluationView: React.FC<Props> = ({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(apiUrl("/api/llm-judge/configs"));
+        const res = await request(apiUrl("/api/llm-judge/configs"));
         if (!res.ok) return;
         const json: LLMJudgeConfigListResponse = await res.json();
         if (!cancelled) setLlmJudgeConfigs(json.items || []);
@@ -450,7 +450,7 @@ export const RunEvaluationView: React.FC<Props> = ({
     }
     setRecordIdsError(null);
     try {
-      const res = await fetch(
+      const res = await request(
         apiUrl(`/api/benchmarks/${encodeURIComponent(bid)}/record-ids`),
       );
       if (!res.ok) {
@@ -483,7 +483,7 @@ export const RunEvaluationView: React.FC<Props> = ({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(
+        const res = await request(
           apiUrl(`/api/benchmarks/${encodeURIComponent(bid)}/summary`),
         );
         if (!res.ok) {
@@ -554,7 +554,7 @@ export const RunEvaluationView: React.FC<Props> = ({
           llm_judge_config_path: llmConfigPathPlayground || null,
           force_rerun_llm_judge: forceRerunLLMPlayground,
         };
-        const res = await fetch(
+        const res = await request(
           apiUrl(
             `/api/benchmarks/${encodeURIComponent(selectedBenchmark.benchmark_id)}/playground/evaluate`,
           ),
@@ -600,7 +600,7 @@ export const RunEvaluationView: React.FC<Props> = ({
       try {
         setInitLoading(true);
         setPlaygroundError(null);
-        const res = await fetch(
+        const res = await request(
           apiUrl(
             `/api/benchmarks/${encodeURIComponent(selectedBenchmark.benchmark_id)}/playground/${encodeURIComponent(recordId.trim())}`,
           ),

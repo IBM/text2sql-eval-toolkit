@@ -1,5 +1,6 @@
 import React from "react";
 import { Launch } from "@carbon/icons-react";
+import { withBase } from "../lib/site";
 import "./LinkTile.css";
 
 /**
@@ -68,7 +69,7 @@ export const LinkTile: React.FC<Props> = ({
   return (
     <a
       className="t2s-tile"
-      href={href}
+      href={external ? href : withBase(href)}
       {...(external
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {

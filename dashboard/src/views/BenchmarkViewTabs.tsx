@@ -1,5 +1,6 @@
 import React from "react";
 import { routes, type ViewName } from "../lib/routes";
+import { withBase } from "../lib/site";
 import "./BenchmarkViewTabs.css";
 
 /**
@@ -56,7 +57,7 @@ export const BenchmarkViewTabs: React.FC<Props> = ({
               ? "t2s-benchmark-tabs__tab t2s-benchmark-tabs__tab--current"
               : "t2s-benchmark-tabs__tab"
           }
-          href={href}
+          href={withBase(href)}
           aria-current={current ? "page" : undefined}
           onClick={(event) => {
             if (

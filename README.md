@@ -313,7 +313,8 @@ The output will be written to [data/results/README.md](https://github.com/IBM/te
 
 ### Evaluation dashboard
 
-A web UI for browsing results, comparing pipelines and doing error analysis:
+A web UI for browsing results, comparing pipelines and doing error analysis.
+**[Browse the published results](https://ibm.github.io/text2sql-eval-toolkit/)**, or run it yourself:
 
 ```bash
 uv pip install -e ".[dashboard]"
@@ -323,8 +324,9 @@ text2sql-eval-dashboard --open-browser
 Every view has its own URL, so a benchmark, pipeline, filtered query or
 individual record can be linked to directly.
 
-The dashboard runs as a local tool with every capability enabled, or as a
-shared read-only site with optional sign-in for a small allowlist. See
+The dashboard runs as a local tool with every capability enabled, as the static
+site linked above, or as a shared server with optional sign-in for a small
+allowlist. See
 **[docs/dashboard/](https://github.com/IBM/text2sql-eval-toolkit/tree/main/docs/dashboard)** for features, the URL scheme, the query
 index, capability tiers, and deployment.
 

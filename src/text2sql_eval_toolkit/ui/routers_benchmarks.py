@@ -68,6 +68,10 @@ logger = get_logger(__name__)
 
 router = APIRouter()
 
+#: Registry field giving a benchmark's record count where neither its data nor
+#: its results are present to count, as for a gated one.
+NUM_RECORDS_FIELD = "num_records"
+
 
 @router.get("/api/benchmarks", response_model=BenchmarksResponse)
 def list_benchmarks(request: Request) -> BenchmarksResponse:
@@ -79,10 +83,24 @@ def list_benchmarks(request: Request) -> BenchmarksResponse:
     who is not signed in, so the dashboard can say so rather than offer views
     that would only be refused.
     """
+    return BenchmarksResponse(
+        items=benchmark_summaries(signed_in=may_see_restricted(request))
+    )
+
+
+def benchmark_summaries(signed_in: bool) -> List[BenchmarkSummary]:
+    """
+    Every registered benchmark with its metadata and counts.
+
+    Apart from the route so the static site export, which has no request, lists
+    benchmarks through the same code.
+
+    Args:
+        signed_in: Whether the reader may see restricted benchmarks' details.
+    """
     benchmarks_info = get_benchmarks_info(is_test=False)
     items: List[BenchmarkSummary] = []
     results_dir = get_results_dir()
-    signed_in = may_see_restricted(request)
 
     for benchmark_id, info in benchmarks_info.items():
         restricted = is_restricted(benchmark_id)
@@ -119,6 +137,10 @@ def list_benchmarks(request: Request) -> BenchmarksResponse:
                     num_records = count_records(data_path)
             except Exception as e:  # pragma: no cover - defensive
                 logger.warning(f"Could not count records for {benchmark_id}: {e}")
+        if num_records == 0:
+            # A gated benchmark ships neither file, so its registry entry says.
+            declared = info.get(NUM_RECORDS_FIELD)
+            num_records = declared if isinstance(declared, int) else 0
 
         # Count pipelines from summary JSON if present
         summary_path = results_dir / f"{benchmark_id}-predictions_eval_summary.json"
@@ -154,7 +176,7 @@ def list_benchmarks(request: Request) -> BenchmarksResponse:
             )
         )
 
-    return BenchmarksResponse(items=items)
+    return items
 
 
 @router.post("/api/benchmarks", response_model=BenchmarkConfigResponse)
@@ -195,11 +217,13 @@ def update_benchmark(
         raise HTTPException(status_code=404, detail="Benchmark not found")
 
     config = normalize_benchmark_config(normalized_id, req)
-    # The edit form has no field for the sign-in flag, so rebuilding the entry
-    # from the form would silently lift the restriction on save.
+    # The edit form has no field for these, so rebuilding the entry from the form
+    # would drop them on save -- and dropping the first lifts the restriction.
     existing = registry[normalized_id]
-    if isinstance(existing, dict) and SIGN_IN_FLAG in existing:
-        config[SIGN_IN_FLAG] = existing[SIGN_IN_FLAG]
+    if isinstance(existing, dict):
+        for field in (SIGN_IN_FLAG, NUM_RECORDS_FIELD):
+            if field in existing:
+                config[field] = existing[field]
     registry[normalized_id] = config
     write_json_atomic(registry_path, registry)
     return BenchmarkConfigResponse(benchmark_id=normalized_id, config=config)

@@ -7,6 +7,7 @@ import {
   fetchDeployment,
   signInHref,
 } from "../lib/session";
+import { STATIC_SITE } from "../lib/site";
 
 /**
  * What a link into a benchmark's details shows a reader who is not signed in.
@@ -20,10 +21,36 @@ import {
  *
  * `summaryHref`, when given, is where the public part of the benchmark is.
  */
-export const SignInRequired: React.FC<{
+export const SignInRequired: React.FC<Props> = (props) =>
+  STATIC_SITE ? <NotPublished {...props} /> : <SignInPrompt {...props} />;
+
+interface Props {
   benchmarkId: string;
   summaryHref?: string;
-}> = ({ benchmarkId, summaryHref }) => {
+}
+
+/** The static site has no sign-in to offer, so it says what is there instead. */
+const NotPublished: React.FC<Props> = ({ benchmarkId, summaryHref }) => {
+  const navigate = useNavigate();
+  return (
+    <div style={{ maxWidth: "760px", margin: "0 auto", padding: "1rem" }}>
+      <InlineNotification
+        kind="info"
+        title="Not published"
+        subtitle={`Only the overall scores of "${benchmarkId}" are public. Its questions, SQL and per-record results are not.`}
+        lowContrast
+        hideCloseButton
+      />
+      {summaryHref && (
+        <Button kind="tertiary" size="sm" onClick={() => navigate(summaryHref)}>
+          See overall scores
+        </Button>
+      )}
+    </div>
+  );
+};
+
+const SignInPrompt: React.FC<Props> = ({ benchmarkId, summaryHref }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [deployment, setDeployment] = useState<DeploymentInfo | null>(null);
