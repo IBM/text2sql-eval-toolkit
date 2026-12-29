@@ -26,7 +26,11 @@ from tests.regen_static_golden import (  # noqa: E402
     fixture_environment,
 )
 from text2sql_eval_toolkit import cli  # noqa: E402
-from text2sql_eval_toolkit.ui import indexes, routers_benchmarks  # noqa: E402
+from text2sql_eval_toolkit.ui import (  # noqa: E402
+    indexes,
+    routers_benchmarks,
+    site_export,
+)
 from text2sql_eval_toolkit.ui.models import BenchmarkConfigInput  # noqa: E402
 from text2sql_eval_toolkit.ui.site_export import (  # noqa: E402
     SiteExportError,
@@ -191,8 +195,21 @@ class TestOutput:
         assert (out / "assets" / "index-abc.js").is_file()
 
     def test_a_missing_frontend_build_is_explained(self, data_root, tmp_path):
+        """And costs nothing: the export already there is still there."""
+        out = tmp_path / "site"
+        export_site(out)
+        before = _files(out)
         with pytest.raises(SiteExportError, match="npm run build:static"):
-            export_site(tmp_path / "site", shell_dir=tmp_path / "nothing")
+            export_site(out, shell_dir=tmp_path / "nothing")
+        assert _files(out) == before
+
+    def test_an_export_cut_short_can_be_run_again(self, data_root, tmp_path):
+        out = tmp_path / "site"
+        with mock.patch.object(site_export, "_export_docs", side_effect=OSError):
+            with pytest.raises(OSError):
+                export_site(out)
+        export_site(out)
+        assert _load(out / "data" / "site.json")["benchmarks"]["demo"] == "full"
 
     def test_an_earlier_export_is_replaced(self, data_root, tmp_path):
         out = tmp_path / "site"
@@ -225,6 +242,42 @@ class TestOutput:
         with pytest.raises(SiteExportError, match="results fetch"):
             export_site(tmp_path / "site", benchmarks=["no_results"])
         assert not (tmp_path / "site").exists()
+
+
+class TestRequireRecords:
+    """
+    What stops a partial download from replacing a complete site.
+
+    The repository holds every benchmark's summary, so without this an export
+    of a failed download looks like a success with fewer records in it.
+    """
+
+    @pytest.mark.parametrize("benchmark", ["summary_only", "no_results"])
+    def test_a_benchmark_without_its_records_stops_the_export(
+        self, data_root, tmp_path, benchmark
+    ):
+        out = tmp_path / "site"
+        with pytest.raises(SiteExportError, match=f"Incomplete.*{benchmark}"):
+            export_site(out, benchmarks=["demo", benchmark], require_records=True)
+        assert not out.exists()
+
+    def test_a_restricted_benchmark_needs_only_its_summary(self, data_root, tmp_path):
+        (data_root / "results" / "gated-predictions_eval.json").unlink()
+        result = export_site(
+            tmp_path / "site", benchmarks=["demo", "gated"], require_records=True
+        )
+        assert result.benchmarks == ["demo", "gated"]
+
+    def test_the_command_passes_it_on(self, data_root, tmp_path, capsys):
+        argv = ["site", "export", "--out", str(tmp_path / "site"), "--require-records"]
+        with pytest.raises(SystemExit) as done:
+            cli.main(argv)
+        assert done.value.code == 1
+        assert "Incomplete results" in capsys.readouterr().err
+
+    def test_the_workflow_uses_it(self):
+        workflow = Path(__file__).parents[1] / ".github" / "workflows" / "pages.yml"
+        assert "--require-records" in workflow.read_text()
 
 
 class TestCommand:

@@ -239,6 +239,7 @@ def _cmd_site_export(args: argparse.Namespace) -> int:
             revision=args.revision,
             benchmarks=_normalise_list(args.benchmarks),
             jobs=args.jobs or os.cpu_count() or 1,
+            require_records=args.require_records,
         )
     except SiteExportError as exc:
         print(f"Error: {exc}", file=sys.stderr)
@@ -431,6 +432,14 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         metavar="N",
         help="Benchmarks to export at once (default: one per CPU).",
+    )
+    export_p.add_argument(
+        "--require-records",
+        action="store_true",
+        help=(
+            "Fail if any benchmark's results are missing or incomplete, instead "
+            "of exporting what is there. Use it when publishing."
+        ),
     )
     export_p.add_argument("--data-root", default=None, metavar="PATH")
 

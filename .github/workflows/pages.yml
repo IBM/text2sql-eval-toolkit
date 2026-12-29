@@ -46,6 +46,8 @@ jobs:
     if: github.repository == 'IBM/text2sql-eval-toolkit'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      exported_at: ${{ steps.export.outputs.exported_at }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,6 +71,10 @@ jobs:
       - name: Download the results
         # Not `results fetch`, which also brings the raw predictions: another
         # gigabyte that the evaluation files already contain.
+        #
+        # Into a new directory, not data/. When the Hub does not answer,
+        # snapshot_download returns a directory that already has files in it as
+        # if it had succeeded, and data/ has some from git.
         run: |
           python - <<'PY'
           import os
@@ -78,20 +84,28 @@ jobs:
               "text2sql-eval-toolkit/text2sql-eval-results",
               repo_type="dataset",
               revision=os.environ["RESULTS_REVISION"],
-              local_dir="data",
+              local_dir="snapshot",
               allow_patterns=[
                   "results/*-predictions_eval.json",
                   "results/*-predictions_eval_summary.json",
               ],
           )
           PY
+          mkdir -p snapshot/benchmarks
+          cp data/benchmarks.json snapshot/
+          cp -R data/benchmarks/logos snapshot/benchmarks/
       - name: Export the site
+        # --require-records: a snapshot with something missing fails here, and
+        # the site that is up stays up.
+        id: export
         run: |
           text2sql-eval-toolkit site export \
-            --data-root data \
+            --data-root snapshot \
             --shell dashboard/dist-static \
             --revision "$RESULTS_REVISION" \
+            --require-records \
             --out _site
+          echo "exported_at=$(jq -r .exported_at _site/data/site.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -110,9 +124,19 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
-      - name: The published site answers
-        run: >-
-          curl -fsS --retry 5 --retry-all-errors --retry-delay 10
-          "${PAGE_URL%/}/data/site.json"
+      - name: The new site is the one being served
+        # Compared with what was built: the previous site answers too. The query
+        # string keeps a cached copy from answering.
+        run: |
+          for attempt in $(seq 12); do
+            live=$(curl -fsS "${PAGE_URL%/}/data/site.json?run=$GITHUB_RUN_ID-$attempt" \
+              | jq -r .exported_at) || live=""
+            echo "attempt $attempt: serving '${live}', built '${EXPORTED_AT}'"
+            [ "$live" = "$EXPORTED_AT" ] && exit 0
+            sleep 10
+          done
+          echo "::error::the published site is not the one this run built"
+          exit 1
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPORTED_AT: ${{ needs.build.outputs.exported_at }}

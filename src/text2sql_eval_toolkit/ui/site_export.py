@@ -185,25 +185,25 @@ def _record_table(index: EvalIndex) -> Dict[str, Any]:
     }
 
 
-def _trim_record(record: Dict[str, Any]) -> Dict[str, Any]:
+def _trim_record(record_id: str, record: Dict[str, Any]) -> Dict[str, Any]:
     """
-    One record as published: its own field names, cut down for display.
+    One record as published: its own field names and shapes, cut for display.
 
     ``frames`` carries the true row counts, because a table that silently shows
-    200 of 86,502 rows misreports the query's result.
+    200 of 86,502 rows misreports the query's result. ``id`` lets a page opened
+    before the results changed notice that this position holds another record.
     """
     trimmed = dict(record)
     frames: Dict[str, Any] = {"gt": [], "predictions": {}}
 
     if "gt_df" in record:
         gt = record["gt_df"]
-        gt = gt if isinstance(gt, list) else [gt]
         previews = []
-        for frame in gt:
+        for frame in gt if isinstance(gt, list) else [gt]:
             preview, total, was_cut = truncate_dataframe(frame)
             previews.append(preview)
             frames["gt"].append([total, was_cut])
-        trimmed["gt_df"] = previews
+        trimmed["gt_df"] = previews if isinstance(gt, list) else previews[0]
 
     predictions: Dict[str, Any] = {}
     for pipeline, prediction in (record.get("predictions") or {}).items():
@@ -222,7 +222,7 @@ def _trim_record(record: Dict[str, Any]) -> Dict[str, Any]:
         predictions[pipeline] = kept
     trimmed["predictions"] = predictions
 
-    return {"record": trimmed, "frames": frames}
+    return {"id": record_id, "record": trimmed, "frames": frames}
 
 
 def _artifact(benchmark_id: str) -> Path:
@@ -269,7 +269,9 @@ def _export_benchmark(benchmark_id: str, out: Path) -> str:
         record = index.read_record(record_id)
         if record is None:  # pragma: no cover - the id came from this index
             raise SiteExportError(f"{benchmark_id}: record {record_id} disappeared")
-        _write_json(base / "records" / f"{position}.json", _trim_record(record))
+        _write_json(
+            base / "records" / f"{position}.json", _trim_record(record_id, record)
+        )
     return "full"
 
 
@@ -322,6 +324,27 @@ def _export_judge_configs(out: Path) -> None:
     _write_json(base / "index.json", listing)
 
 
+def _check_shell(shell: Path) -> None:
+    if not (shell / "index.html").is_file():
+        raise SiteExportError(
+            f"{shell} has no index.html. Build the static frontend first: "
+            "cd dashboard && npm ci && npm run build:static"
+        )
+
+
+def _check_complete(registered: Sequence[str], exported: Sequence[str]) -> None:
+    """Refuse to go on when a benchmark's results are not all here."""
+    missing = [b for b in registered if b not in exported]
+    missing += [
+        b for b in exported if not is_restricted(b) and not _artifact(b).is_file()
+    ]
+    if missing:
+        raise SiteExportError(
+            f"Incomplete results in {get_results_dir()} for: {', '.join(missing)}. "
+            "The site would be missing their scores or records."
+        )
+
+
 def _install_shell(shell: Path, out: Path, by_kind: Mapping[str, str]) -> None:
     """
     Put the static frontend build around the data.
@@ -330,11 +353,6 @@ def _install_shell(shell: Path, out: Path, by_kind: Mapping[str, str]) -> None:
     with a header.
     """
     index = shell / "index.html"
-    if not index.is_file():
-        raise SiteExportError(
-            f"{shell} has no index.html. Build the static frontend first: "
-            "cd dashboard && npm ci && npm run build:static"
-        )
     shutil.copytree(shell, out, dirs_exist_ok=True)
     # What GitHub Pages serves for an address it has no file for. It keeps the
     # address, so the app routes it exactly as the server's fallback would.
@@ -363,7 +381,9 @@ def _prepare_out_dir(out: Path) -> None:
                 "will not be overwritten. Choose another --out."
             )
         shutil.rmtree(out)
-    out.mkdir(parents=True, exist_ok=True)
+    # Claimed first, so that an export cut short does not leave a directory the
+    # next one refuses to replace.
+    _write_json(out / SITE_MARKER, {"format": SITE_FORMAT, "complete": False})
 
 
 def export_site(
@@ -374,6 +394,7 @@ def export_site(
     benchmarks: Optional[Sequence[str]] = None,
     exported_at: Optional[datetime] = None,
     jobs: int = 1,
+    require_records: bool = False,
 ) -> SiteExportResult:
     """
     Write the dashboard's data, and optionally its frontend, as static files.
@@ -390,13 +411,17 @@ def export_site(
             benchmark that has a summary.
         exported_at: Timestamp to record. Defaults to now.
         jobs: How many benchmarks to export at once, each in its own process.
+        require_records: Fail when a benchmark has no results, or has only its
+            summary and is not restricted to it. For publishing, where a
+            partial download must not replace a complete site.
 
     Returns:
         What was written.
 
     Raises:
-        SiteExportError: Nothing to export, an unknown benchmark, or an output
-            directory this command did not create.
+        SiteExportError: Nothing to export, an unknown benchmark, no frontend
+            build at ``shell_dir``, an output directory this command did not
+            create, or results that ``require_records`` finds missing.
     """
     out = Path(out_dir).expanduser().resolve()
     registered = list(get_benchmarks_info(is_test=False))
@@ -424,6 +449,12 @@ def export_site(
             f"No results to export in {get_results_dir()}. Download them with: "
             "text2sql-eval-toolkit results fetch"
         )
+
+    if require_records:
+        _check_complete(registered, ids)
+    shell = Path(shell_dir).expanduser().resolve() if shell_dir is not None else None
+    if shell is not None:
+        _check_shell(shell)
 
     _prepare_out_dir(out)
     if jobs > 1 and len(ids) > 1:
@@ -461,8 +492,8 @@ def export_site(
     _export_judge_configs(out)
     _export_docs(out)
     _copy_logos(items, out)
-    if shell_dir is not None:
-        _install_shell(Path(shell_dir).expanduser().resolve(), out, by_kind)
+    if shell is not None:
+        _install_shell(shell, out, by_kind)
 
     _write_json(
         out / SITE_MARKER,
