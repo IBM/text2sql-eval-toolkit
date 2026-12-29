@@ -40,7 +40,7 @@
      "num_records": 10,
      "num_pipelines": 3,
      "logo": "demo.png",
-     "eval_results_bytes": 17566,
+     "eval_results_bytes": 17511,
      "requires_sign_in": false,
      "details_locked": false
     },
@@ -3371,10 +3371,10 @@
     "prompt_tokens": 14
    },
    "ground_truth_results": [
-    "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[4]]}"
+    null
    ],
    "ground_truth_result_row_counts": [
-    1
+    null
    ],
    "ground_truth_results_truncated": false,
    "predicted_result": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[4]]}",
@@ -3947,6 +3947,109 @@
      "evaluation": {
       "execution_accuracy": 0,
       "subset_non_empty_execution_accuracy": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-03",
+  "status": 200,
+  "body": {
+   "id": "rec-03",
+   "question": "Welche Straße ist die längste?",
+   "db_id": "shop",
+   "sql": [
+    "SELECT 3 -- gold"
+   ],
+   "gt_df": "{\"columns\": [\"n\"], \"index\": [0, 1, 2], \"data\": [[1], [1], [1]]}",
+   "meta": {
+    "categories": [
+     "has_join"
+    ]
+   },
+   "predictions": {
+    "vllm:model-c-greedy-zero-shot-chatapi": {
+     "evaluation": {
+      "llm_score": 1.0
+     }
+    },
+    "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+     "predicted_sql": "SELECT 3",
+     "prompt": "Schema... question 3",
+     "predicted_df": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[3]]}",
+     "model_name": "wxai:openai/model-a",
+     "token_usage": {
+      "prompt_tokens": 13,
+      "completion_tokens": 3
+     },
+     "inference_time_ms": 103.5,
+     "execution_time_ms": 1.25,
+     "agent_trace": [
+      {
+       "step": 1,
+       "thought": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ],
+     "evaluation": {
+      "execution_accuracy": 1,
+      "subset_non_empty_execution_accuracy": 0,
+      "llm_score": 1.0,
+      "llm_explanation": "because 3",
+      "prompt_tokens": 13
+     }
+    },
+    "wxai:ibm/model-b-agentic-baseline1-3attempts": {
+     "predicted_sql": "SELECT 3 -- b",
+     "predicted_df": "{\"columns\": [\"n\"], \"index\": [0, 1], \"data\": [[null], [null]]}",
+     "evaluation": {
+      "execution_accuracy": 1,
+      "subset_non_empty_execution_accuracy": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "url": "/api/benchmarks/demo/errors/rec-04",
+  "status": 200,
+  "body": {
+   "id": "rec-04",
+   "question": "HOW MANY ORDERS?",
+   "db_id": null,
+   "sql": [
+    "SELECT 4 -- gold"
+   ],
+   "gt_df": null,
+   "meta": {
+    "categories": [
+     "simple"
+    ]
+   },
+   "predictions": {
+    "wxai:openai/model-a-greedy-zero-shot-chatapi": {
+     "predicted_sql": "SELECT 4",
+     "prompt": "Schema... question 4",
+     "predicted_df": "{\"columns\": [\"n\"], \"index\": [0], \"data\": [[4]]}",
+     "model_name": "wxai:openai/model-a",
+     "token_usage": {
+      "prompt_tokens": 14,
+      "completion_tokens": 4
+     },
+     "inference_time_ms": 104.5,
+     "execution_time_ms": 1.25,
+     "agent_trace": [
+      {
+       "step": 1,
+       "thought": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ],
+     "evaluation": {
+      "execution_accuracy": 0,
+      "subset_non_empty_execution_accuracy": 1,
+      "llm_score": 0.5,
+      "llm_explanation": "because 4",
+      "prompt_tokens": 14
      }
     }
    }

@@ -40,6 +40,7 @@ interface Records {
 type RowCount = [total: number | null, truncated: boolean];
 
 interface RecordFile {
+  id: string;
   record: Json;
   frames: { gt: RowCount[]; predictions: Record<string, RowCount> };
 }
@@ -82,12 +83,11 @@ const files = new Map<string, Promise<any>>();
 /** Forget what has been loaded. For tests. */
 export function clearStaticCache(): void {
   files.clear();
-  tables.clear();
 }
 
 /** Read an exported file, or null when there is none. */
-async function readFile(path: string): Promise<any> {
-  const res = await fetch(dataFileUrl(path));
+async function readFile(path: string, cache: RequestCache = "default"): Promise<any> {
+  const res = await fetch(dataFileUrl(path), { cache });
   if (res.status === 404) return null;
   if (!res.ok) throw new ApiError(res.status, `Could not load ${path}`);
   // A host that answers a missing file with the app itself, rather than a 404.
@@ -96,10 +96,10 @@ async function readFile(path: string): Promise<any> {
 }
 
 /** `readFile`, once per page load. For what many views ask for. */
-function readShared(path: string): Promise<any> {
-  let pending = files.get(path);
+function readShared(path: string, cache?: RequestCache): Promise<any> {
+  let pending = cache === "reload" ? undefined : files.get(path);
   if (!pending) {
-    pending = readFile(path);
+    pending = readFile(path, cache);
     files.set(path, pending);
     // A failure must not be remembered, or one dropped request breaks the
     // view until the page is reloaded.
@@ -108,8 +108,12 @@ function readShared(path: string): Promise<any> {
   return pending;
 }
 
-async function requireShared(path: string, missing: string): Promise<any> {
-  const payload = await readShared(path);
+async function requireShared(
+  path: string,
+  missing: string,
+  cache?: RequestCache
+): Promise<any> {
+  const payload = await readShared(path, cache);
   if (payload === null) throw notFound(missing);
   return payload;
 }
@@ -118,7 +122,7 @@ async function requireShared(path: string, missing: string): Promise<any> {
 // Records
 // ---------------------------------------------------------------------------
 
-const tables = new Map<RecordTable, Records>();
+const tables = new WeakMap<RecordTable, Records>();
 
 /**
  * Python's `str.casefold`, near enough. Upper-casing first is what makes "ß"
@@ -129,10 +133,11 @@ function caseFold(text: string): string {
   return Array.from(text.toUpperCase(), (c) => c.toLowerCase()).join("");
 }
 
-async function loadRecords(benchmarkId: string): Promise<Records> {
+async function loadRecords(benchmarkId: string, cache?: RequestCache): Promise<Records> {
   const table: RecordTable = await requireShared(
     `benchmarks/${benchmarkId}/records.json`,
-    `No evaluation results are available for '${benchmarkId}' on this site.`
+    `No evaluation results are available for '${benchmarkId}' on this site.`,
+    cache
   );
   let records = tables.get(table);
   if (!records) {
@@ -166,14 +171,14 @@ function column(
   return values?.map((v) => (v === null ? null : Number(v))) ?? null;
 }
 
-const OPERATORS: Record<string, (a: number, b: number) => boolean> = {
-  eq: (a, b) => a === b,
-  ne: (a, b) => a !== b,
-  lt: (a, b) => a < b,
-  gt: (a, b) => a > b,
-  le: (a, b) => a <= b,
-  ge: (a, b) => a >= b,
-};
+const OPERATORS = new Map<string, (a: number, b: number) => boolean>([
+  ["eq", (a, b) => a === b],
+  ["ne", (a, b) => a !== b],
+  ["lt", (a, b) => a < b],
+  ["gt", (a, b) => a > b],
+  ["le", (a, b) => a <= b],
+  ["ge", (a, b) => a >= b],
+]);
 
 function intParam(params: URLSearchParams, name: string, fallback: number): number {
   const raw = params.get(name);
@@ -223,7 +228,7 @@ function listRecords(records: Records, params: URLSearchParams): Json {
     if (Number.isNaN(value)) throw invalid("value must be a number");
     if (pipeline) {
       const values = column(records, pipeline, metric);
-      const compare = OPERATORS[params.get("op") ?? "eq"];
+      const compare = OPERATORS.get(params.get("op") ?? "eq");
       matches = matches.filter((i) => {
         const actual = values?.[i] ?? null;
         return actual !== null && compare !== undefined && compare(actual, value);
@@ -360,15 +365,24 @@ function confusionAcrossPipelines(
 // One record
 // ---------------------------------------------------------------------------
 
+/**
+ * A record is found by its position in the table, and new results can move it.
+ * A page opened before they were published still has the old table, so the file
+ * is checked against the id asked for, and the table fetched again if it is
+ * another record's.
+ */
 async function loadRecord(benchmarkId: string, recordId: string): Promise<RecordFile> {
-  const { position } = await loadRecords(benchmarkId);
-  const at = position.get(recordId);
-  const file =
-    at === undefined
-      ? null
-      : await readFile(`benchmarks/${benchmarkId}/records/${at}.json`);
-  if (file === null) throw notFound("Record not found");
-  return file;
+  for (const cache of ["default", "reload"] as const) {
+    const { position } = await loadRecords(benchmarkId, cache);
+    const at = position.get(recordId);
+    if (at === undefined) break;
+    const file: RecordFile | null = await readFile(
+      `benchmarks/${benchmarkId}/records/${at}.json`,
+      cache
+    );
+    if (file?.id === recordId) return file;
+  }
+  throw notFound("Record not found");
 }
 
 /** One pipeline's view of a record, as `get_error_detail_for_pipeline` builds it. */
@@ -384,6 +398,7 @@ function recordDetail(
   const prediction = predictions[pipeline];
   const evaluation: Json = prediction.evaluation ?? {};
   const sql = record.sql ?? [];
+  const groundTruth = Object.hasOwn(record, "gt_df") ? record.gt_df : [];
   const [rows, truncated] = frames.predictions[pipeline] ?? [null, false];
   return {
     record_id: recordId,
@@ -393,7 +408,7 @@ function recordDetail(
     ground_truth_sql: typeof sql === "string" ? [sql] : sql,
     predicted_sql: prediction.predicted_sql ?? null,
     evaluation_metrics: evaluation,
-    ground_truth_results: record.gt_df ?? [],
+    ground_truth_results: Array.isArray(groundTruth) ? groundTruth : [groundTruth],
     ground_truth_result_row_counts: frames.gt.map(([total]) => total),
     ground_truth_results_truncated: frames.gt.some(([, cut]) => cut),
     predicted_result: prediction.predicted_df ?? null,

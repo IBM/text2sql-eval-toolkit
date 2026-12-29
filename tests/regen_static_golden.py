@@ -125,6 +125,7 @@ def demo_records() -> List[Dict[str, Any]]:
     out[1]["id"] = "50% of a_b?"
     out[2]["sql"] = "SELECT 2 -- a bare string"
     out[3]["gt_df"] = _frame(3)  # not in a list
+    out[4]["gt_df"] = None
     del out[5]["gt_df"]
     out[5]["utterance"] = "Asked as an utterance"
     out[6]["predictions"][PIPE_A]["predicted_df"] = "not json"
@@ -374,6 +375,8 @@ def requests() -> List[str]:
         ]
     out += [
         "/api/benchmarks/demo/errors/rec-00",
+        "/api/benchmarks/demo/errors/rec-03",
+        "/api/benchmarks/demo/errors/rec-04",
         "/api/benchmarks/demo/errors/missing",
         f"/api/benchmarks/demo/errors/missing/detail?{urlencode({'pipeline': PIPE_A})}",
         "/api/benchmarks/demo/errors/rec-00/detail",

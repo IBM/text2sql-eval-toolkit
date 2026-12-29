@@ -84,6 +84,40 @@ describe("staticResponse", () => {
     }
   });
 
+  it("finds a record that new results have moved", async () => {
+    const ask = "/api/benchmarks/demo/errors/rec-00";
+    await staticResponse(ask);
+    // Published while this page was open: one more record, ahead of the rest.
+    const folder = "/data/benchmarks/demo";
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === `${folder}/records.json`) {
+        const table = await (await serveFiles(url)).json();
+        return Response.json({ ...table, ids: ["new", ...table.ids] });
+      }
+      const at = Number(url.match(/records\/(\d+)\.json$/)?.[1]);
+      return at === 0
+        ? Response.json({ id: "new", record: {}, frames: {} })
+        : serveFiles(`${folder}/records/${at - 1}.json`);
+    });
+    const body = await (await staticResponse(ask)).json();
+    expect(body.id).toBe("rec-00");
+  });
+
+  it("does not take an operator from the object prototype", async () => {
+    const total = async (op: string) => {
+      const params = new URLSearchParams({
+        pipeline: "wxai:openai/model-a-greedy-zero-shot-chatapi",
+        value: "1",
+        op,
+      });
+      const res = await staticResponse(`/api/benchmarks/demo/errors?${params}`);
+      return (await res.json()).total;
+    };
+    expect(await total("le")).toBeGreaterThan(0);
+    expect(await total("constructor")).toBe(0);
+  });
+
   it("refuses to change anything", async () => {
     const res = await staticResponse("/api/benchmarks", { method: "POST" });
     expect(res.status).toBe(403);

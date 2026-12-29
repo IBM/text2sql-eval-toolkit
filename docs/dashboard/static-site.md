@@ -18,10 +18,12 @@ configuration. An Eval Playground address that names a record opens that
 record's page instead. For the rest, run the dashboard
 [locally](README.md#quick-start).
 
-Three things are trimmed, and the page says so where it matters:
+Four things are trimmed:
 
 - Result tables stop at 200 rows. The true row count is shown.
-- Agent traces are left out.
+- Agent traces are left out. The raw JSON view says so.
+- Metrics whose value is text, such as the judge's explanation, are not in the
+  error-analysis listing or its metric picker. A record's own page has them.
 - A benchmark marked `requires_sign_in` publishes its overall scores and nothing
   else. Its details are never written, so there is nothing on the site to unlock.
 
@@ -36,8 +38,11 @@ started by hand from the repository's Actions tab.
 `RESULTS_REVISION` in the workflow. The site changes when that line reaches
 `main`, and reverting the line brings the old results back.
 
-A forgotten bump keeps the old results up rather than breaking anything. A line at the
-top of every page names the snapshot being shown.
+A forgotten bump keeps the old results up rather than breaking anything. A line
+at the top of every page names the snapshot being shown.
+
+A run that cannot download every benchmark's results fails and leaves the
+current site up. Start it again from the Actions tab.
 
 The repository needs **Settings → Pages → Source: GitHub Actions**, set once.
 
@@ -62,7 +67,8 @@ build:static`. The host has to serve `404.html` for unknown addresses.
 `site export` runs the dashboard's own endpoint code and writes the answers as
 JSON files. In the static build, `dashboard/src/lib/staticApi.ts` answers each
 API request from those files, filtering and counting in the browser. The views
-do not know the difference, so a change to a view needs nothing extra.
+do not know the difference, so a change to a view needs nothing extra, unless it
+adds something that needs a server. Hide that when `STATIC_SITE` is true.
 
 A change to an **endpoint** may need the same change in `staticApi.ts`. Two
 tests hold them together:
