@@ -20,20 +20,20 @@ import mimetypes
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Optional, Tuple
-from urllib.parse import unquote, urlsplit
+from typing import Tuple
+from urllib.parse import quote, unquote, urlsplit
 
 COMPRESSIBLE = ("text/", "application/json", "application/javascript", "image/svg")
 
 
-def resolve(root: Path, base: str, path: str) -> Tuple[int, Optional[Path]]:
+def resolve(root: Path, base: str, path: str) -> Tuple[int, Path]:
     """
     Return the status and the file GitHub Pages would answer *path* with.
 
-    A ``None`` file with a 301 means "redirect to the same path plus a slash".
+    With a 301 it is the folder to redirect to, whose address `folder_url` gives.
     """
     if path == base.rstrip("/"):
-        return 301, None
+        return 301, root
     if path.startswith(base):
         relative = unquote(path[len(base) :])
         target = (root / relative).resolve()
@@ -44,8 +44,22 @@ def resolve(root: Path, base: str, path: str) -> Tuple[int, Optional[Path]]:
             if target != root and page.is_file():
                 return 200, page
             if (target / "index.html").is_file():
-                return (200, target / "index.html") if path[-1] == "/" else (301, None)
+                if path[-1] == "/":
+                    return 200, target / "index.html"
+                return 301, target
     return 404, root / "404.html"
+
+
+def folder_url(root: Path, base: str, folder: Path) -> str:
+    """
+    Return the address of *folder*, with its trailing slash.
+
+    It is written from the folder that was found, never from the request, so no
+    text a client sends ends up in a response header.
+    """
+    if folder == root:
+        return base
+    return f"{base}{quote(folder.relative_to(root).as_posix())}/"
 
 
 class PagesHandler(BaseHTTPRequestHandler):
@@ -61,9 +75,9 @@ class PagesHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlsplit(self.path).path
         status, target = resolve(self.root, self.base, path)
-        if target is None:
+        if status == 301:
             self.send_response(status)
-            self.send_header("Location", f"{path}/")
+            self.send_header("Location", folder_url(self.root, self.base, target))
             self.send_header("Content-Length", "0")
             self.end_headers()
             return

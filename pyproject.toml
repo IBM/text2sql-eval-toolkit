@@ -102,10 +102,11 @@ presto = [
 # it, and nothing else in the chain would stop that.
 notebook = [
   "jupyter>=1.1.1",
-  "nbconvert>=7.17.2",
-  # nbconvert's own floors on these are wide; both carry XSS and ReDoS fixes.
+  # 7.18.0 sanitizes HTML with turbohtml instead of bleach, which is archived
+  # and has a ReDoS advisory with no fix (GHSA-g75f-g53v-794x).
+  "nbconvert>=7.18.0",
+  # nbconvert's own floor on this is wide; it carries XSS and ReDoS fixes.
   "mistune>=3.3.4",
-  "bleach>=6.4.0",
   "jupyter-server>=2.21.0",
   "jupyterlab>=4.6.4",
   "notebook>=7.6.3",
