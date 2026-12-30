@@ -29,10 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`bleach` is no longer installed.** It is archived, and its email linkifier
   has a ReDoS advisory with no fix (GHSA-g75f-g53v-794x). The `notebook` extra
   now requires `nbconvert>=7.18.0`, which sanitizes HTML with `turbohtml`
-  instead. In the dashboard's lint tools, typescript-eslint's `minimatch`
-  override moves to 11.0.25 or later (CVE-2026-162207, denial of service). The
-  local preview server for the static site, `scripts/ci/serve_pages.py`, writes
-  its redirects from the folder on disk rather than from the request.
+  instead, and `turbohtml>=1.18.2`, because older versions have advisories of
+  their own. `turbohtml` has no wheels for Intel Macs, where installing the
+  extra needs a C compiler. In the dashboard's lint tools, typescript-eslint's
+  `minimatch` override moves to 11.0.25 or later (CVE-2026-162207, denial of
+  service). The local preview server for the static site,
+  `scripts/ci/serve_pages.py`, writes its redirects from the folder on disk
+  rather than from the request.
 - **Third round of Dependabot alerts.** In the dashboard, React Router goes to
   7.18.7 (six advisories: ReDoS in `matchPath`, open redirect through a tab
   character, a CSRF origin-check bypass, XSS in the meta-refresh fallback,

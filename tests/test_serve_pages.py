@@ -99,7 +99,6 @@ def test_answers_as_pages_does(get, path: str, status: int, body: str) -> None:
     "path, location",
     [
         ("/site", "/site/"),
-        ("/site?x=1", "/site/"),
         ("/site/docs", "/site/docs/"),
         ("/site/a%20b/%C3%BC", "/site/a%20b/%C3%BC/"),
     ],

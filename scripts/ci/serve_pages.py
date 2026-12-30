@@ -54,8 +54,8 @@ def folder_url(root: Path, base: str, folder: Path) -> str:
     """
     Return the address of *folder*, with its trailing slash.
 
-    It is written from the folder that was found, never from the request, so no
-    text a client sends ends up in a response header.
+    It is written from the folder that was found rather than copied from the
+    request, and percent-encoded, so it cannot put a line break in a header.
     """
     if folder == root:
         return base
